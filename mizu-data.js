@@ -79,18 +79,31 @@
   let mver = 0, mc = null, loadP = null;
   const refKey = (r) => String(r || '').trim().toLowerCase();
   const KNOWN = ['TOTO', 'BAGNODESIGN', 'JEE-O', 'CARIMALI'];
+  // Équivalences validées : référence Odoo -> référence du catalogue local (mêmes produits, références différentes).
+  // keepFinish : on garde la finition du catalogue local au lieu de celle d'Odoo.
+  const EQUIV = {
+    BIDS15: { to: 'B552E' },
+    DSS19: { to: '701-0042', keepFinish: true },
+    PDM37: { to: '700-6902', keepFinish: true },
+    PPP44: { to: '701-0012', keepFinish: true },
+    PS11: { to: '701-0062', keepFinish: true }
+  };
+  const eqOf = (o) => (o && o.reference && EQUIV[o.reference]) || null;
+  const matchKey = (o) => (o && o.reference ? refKey(eqOf(o) ? eqOf(o).to : o.reference) : ''); // référence locale visée par un article Odoo
   const alias = (window.MIZU_TR_ALIAS = window.MIZU_TR_ALIAS || {}); // texte Odoo -> texte local : garde les traductions EN existantes
   const fromOdoo = (o, local) => {
-    const finish = o.finish || (local && local.finish) || '';
+    const keep = !!(local && eqOf(o) && eqOf(o).keepFinish);
+    const finish = keep ? (local.finish || o.finish || '') : (o.finish || (local && local.finish) || '');
     const name = o.name || (local && local.name) || o.reference || ('Article ' + o.id);
     let model = name;
     if (o.finish && name.toLowerCase().endsWith((' - ' + o.finish).toLowerCase())) model = name.slice(0, name.length - o.finish.length - 3);
+    else if (keep && name.lastIndexOf(' - ') > 0) model = name.slice(0, name.lastIndexOf(' - ')); // finition d'Odoo ignorée : le nom Odoo garde son suffixe
     const u = o.image_urls || {};
     const img = u.md || u.sm || u.lg || '';
     const brand = (local && local.brand) || odoo.roots[o.brand] || o.brand || '';
     const fb = KNOWN.indexOf(brand) >= 0 ? 'img/logos/' + brand.toLowerCase().replace('-', '') + '-black.svg' : 'img/logos/mizu-black.png';
     const ref = o.reference || ('odoo-' + o.id);
-    const od = { name, model, finish, onRequest: !o.in_stock, inStock: !!o.in_stock, odoo: true, updated: o.updated_at || '' };
+    const od = { name, model, finish, grp: local ? (local.grp || local.model) : undefined, onRequest: !o.in_stock, inStock: !!o.in_stock, odoo: true, updated: o.updated_at || '' };
     if (local) {
       if (local.name && local.name !== name) alias[name] = local.name;
       if (o.description_sale) { if (local.desc && local.desc !== o.description_sale) alias[o.description_sale] = local.desc; od.desc = o.description_sale; }
@@ -108,7 +121,7 @@
     const idx = new Map();
     b.forEach((p, i) => { const k = refKey(p.ref); if (k && !idx.has(k)) idx.set(k, i); });
     const out = b.slice(), add = [];
-    ol.forEach((o) => { const i = o.reference ? idx.get(refKey(o.reference)) : undefined; if (i !== undefined) out[i] = fromOdoo(o, b[i]); else add.push(fromOdoo(o)); });
+    ol.forEach((o) => { const i = o.reference ? idx.get(matchKey(o)) : undefined; if (i !== undefined) out[i] = fromOdoo(o, b[i]); else add.push(fromOdoo(o)); });
     const list = out.concat(add);
     list.sort((a, c) => (a.noimg ? 1 : 0) - (c.noimg ? 1 : 0));
     mc = { b, v: mver, list };
@@ -120,7 +133,7 @@
     if (!src.length) return [];
     const b = baseAll();
     return src.slice().sort((a, c) => String(c.updated_at).localeCompare(String(a.updated_at)))
-      .map((o) => fromOdoo(o, o.reference ? b.find((p) => refKey(p.ref) === refKey(o.reference)) : undefined)).filter((p) => p && (!brand || brand === 'Tout' || p.brand === brand)).slice(0, 8);
+      .map((o) => fromOdoo(o, o.reference ? b.find((p) => refKey(p.ref) === matchKey(o)) : undefined)).filter((p) => p && (!brand || brand === 'Tout' || p.brand === brand)).slice(0, 8);
   };
   const api = (p) => fetch('/api/catalog/' + p).then((r) => {
     if (r.status === 503) { const e = new Error('off'); e.off = true; throw e; }
@@ -154,11 +167,11 @@
     api('products?limit=5&q=' + encodeURIComponent(wanted)).then((r) => { odoo.pre = (r.items || []).filter((o) => refKey(o.reference) === refKey(wanted)); if (odoo.pre.length) bump(); }).catch(() => {});
   }
   // Les 12 pièces de démonstration ne sont pas dans all() : on applique la fusion Odoo ici aussi.
-  const withOdoo = (p) => { const k = refKey(p.ref), o = k ? odooList().find((x) => x.reference && refKey(x.reference) === k) : null; return o ? fromOdoo(o, p) : p; };
+  const withOdoo = (p) => { const k = refKey(p.ref), o = k ? odooList().find((x) => matchKey(x) === k) : null; return o ? fromOdoo(o, p) : p; };
   const byId = (id) => { const d = products.find((p) => p.id === id); return d ? withOdoo(d) : all().find((p) => p.id === id); };
   // true tant qu'une pièce demandée par ?id= n'est pas retrouvée et que le catalogue Odoo est encore en chargement.
   const pending = (id) => !!id && !byId(id) && (odoo.status === 'idle' || odoo.status === 'loading');
-  const variants = (p) => all().filter((x) => x.ext && x.brand === p.brand && x.model === p.model);
+  const variants = (p) => all().filter((x) => x.ext && x.brand === p.brand && (x.grp || x.model) === (p.grp || p.model)); // grp : modèle du catalogue local pour une pièce fusionnée avec Odoo
   const param = (k) => { try { return new URLSearchParams(location.search).get(k); } catch (e) { return null; } };
   const DOC_TYPES = { INS: 'Notice d’installation', '3DC': 'Fichier CAO 3D', '2DC': 'Fichier CAO 2D', FT: 'Fiche technique', TDS: 'Fiche technique', SPEC: 'Fiche technique', CAT: 'Catalogue', CER: 'Certificat', WAR: 'Garantie' };
   let docIdx = null;
