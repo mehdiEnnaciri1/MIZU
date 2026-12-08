@@ -8,6 +8,7 @@
 <body>
 <x-dc>
 <helmet>
+<link rel="stylesheet" href="mizu-mobile.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Jost:wght@300;400;500;600&family=Noto+Sans+JP:wght@300;400&display=swap">
 <style>
 html,body{margin:0;padding:0;background:#FFFFFF;}
@@ -19,20 +20,21 @@ a:hover{color:#8C7B6B;}
 <script src="mizu-catalogue.js"></script>
 <script src="mizu-i18n.js"></script>
 </helmet>
-<div style="width:100%;min-width:1440px;background:#FFFFFF;color:#2A2622;font-family:Jost, sans-serif;-webkit-font-smoothing:antialiased;">
+<div class="m-root" style="width:100%;min-width:1440px;background:#FFFFFF;color:#2A2622;font-family:Jost, sans-serif;-webkit-font-smoothing:antialiased;">
   <dc-import name="MIZU-Header" variant="solid" hint-size="100%,76px"></dc-import>
 
   <section data-screen-label="En-tête catalogue" style="background:#F5F1EC;">
-    <div style="max-width:1440px;margin:0 auto;padding:88px 72px 80px;display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center;">
+    <div class="m-band" style="max-width:1440px;margin:0 auto;padding:88px 72px 80px;display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center;">
       <span style="font-size:13px;letter-spacing:0.08em;color:#8C7B6B;"><a href="MIZU%20Accueil%20Desktop%20v2.dc.html" style-hover="color:#2A2622;">Accueil</a> &nbsp;/&nbsp; Catalogue</span>
       <h1 style="margin:0;font-family:Jost, sans-serif;font-weight:500;font-size:40px;line-height:1.1;letter-spacing:0.02em;text-transform:uppercase;color:#0A0A0A;">Catalogue</h1>
       <p style="margin:0;max-width:560px;font-size:16px;line-height:1.7;font-weight:300;color:#5A4E42;">Les pièces TOTO, BAGNODESIGN, JEE-O et CARIMALI présentées au showroom MIZU de Casablanca.</p>
     </div>
   </section>
 
-  <section data-screen-label="Liste produits" style="padding:72px 0 160px;">
-    <div style="max-width:1440px;margin:0 auto;padding:0 72px;display:grid;grid-template-columns:260px minmax(0,1fr);column-gap:56px;align-items:start;">
-      <aside style="position:sticky;top:108px;display:flex;flex-direction:column;gap:40px;">
+  <section class="m-list" data-screen-label="Liste produits" style="padding:72px 0 160px;">
+    <div class="m-listgrid" style="max-width:1440px;margin:0 auto;padding:0 72px;display:grid;grid-template-columns:260px minmax(0,1fr);column-gap:56px;align-items:start;">
+      <aside class="m-sheet {{ sheetCls }}" aria-label="Filtres" style="position:sticky;top:108px;display:flex;flex-direction:column;gap:40px;">
+        <div class="m-only m-sheet-head"><span>Filtres</span><button type="button" class="m-sheet-close" aria-label="Fermer les filtres" onClick="{{ closeSheet }}"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 3l14 14M17 3L3 17"></path></svg></button></div>
         <div style="display:flex;flex-direction:column;">
           <span style="font-size:13px;font-weight:600;letter-spacing:0.18em;text-transform:uppercase;padding-bottom:14px;border-bottom:1px solid #2A2622;">Maison</span>
           <sc-for list="{{ brands }}" as="b" hint-placeholder-count="4">
@@ -46,41 +48,56 @@ a:hover{color:#8C7B6B;}
           </sc-for>
         </div>
         <sc-if value="{{ hasFilter }}" hint-placeholder-val="{{ false }}">
-          <button type="button" onClick="{{ reset }}" style="align-self:flex-start;background:none;border:0;padding:0;font-family:Jost, sans-serif;font-size:14px;font-weight:500;color:#7D7063;text-decoration:underline;text-underline-offset:4px;cursor:pointer;">Effacer les filtres</button>
+          <button type="button" class="m-hide" onClick="{{ reset }}" style="align-self:flex-start;background:none;border:0;padding:0;font-family:Jost, sans-serif;font-size:14px;font-weight:500;color:#7D7063;text-decoration:underline;text-underline-offset:4px;cursor:pointer;">Effacer les filtres</button>
         </sc-if>
-        <div style="display:flex;flex-direction:column;gap:12px;padding:24px;border-radius:16px;background:#F5F1EC;">
+        <div class="m-hide" style="display:flex;flex-direction:column;gap:12px;padding:24px;border-radius:16px;background:#F5F1EC;">
           <span style="font-size:15px;font-weight:600;">Un projet complet ?</span>
           <span style="font-size:14px;line-height:1.6;color:#5A4E42;">Architectes, promoteurs, hôtels : nous préparons un devis sur plan.</span>
           <a href="MIZU%20Contact.dc.html" style="font-size:14px;font-weight:500;color:#7D7063;text-decoration:underline;text-underline-offset:4px;" style-hover="color:#2A2622;">Nous contacter →</a>
         </div>
+        <div class="m-only m-sheet-foot"><button type="button" class="m-sheet-clear" onClick="{{ reset }}">Effacer les filtres</button><button type="button" class="m-sheet-see" onClick="{{ closeSheet }}">{{ seeLabel }}</button></div>
       </aside>
+      <div class="m-only m-sheet-overlay {{ sheetCls }}" onClick="{{ closeSheet }}"></div>
 
       <div>
-        <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:24px;margin-bottom:40px;border-bottom:1px solid #ECE7E0;">
-          <div style="display:flex;align-items:center;gap:24px;">
-            <span style="font-size:15px;color:#5A4E42;white-space:nowrap;">{{ countLabel }}</span>
-            <input type="search" value="{{ q }}" onChange="{{ setQ }}" placeholder="Filtrer par nom ou référence" style="width:280px;height:40px;padding:0 16px;border-radius:999px;border:1.5px solid #E4DED6;outline:none;background:#FFFFFF;font-family:Jost, sans-serif;font-size:14px;color:#2A2622;">
+        <div class="m-toolbar" style="display:flex;justify-content:space-between;align-items:center;padding-bottom:24px;margin-bottom:40px;border-bottom:1px solid #ECE7E0;">
+          <div class="m-tbl" style="display:flex;align-items:center;gap:24px;">
+            <span class="m-count" style="font-size:15px;color:#5A4E42;white-space:nowrap;">{{ countLabel }}</span>
+            <input class="m-search" type="search" value="{{ q }}" onChange="{{ setQ }}" placeholder="Filtrer par nom ou référence" style="width:280px;height:40px;padding:0 16px;border-radius:999px;border:1.5px solid #E4DED6;outline:none;background:#FFFFFF;font-family:Jost, sans-serif;font-size:14px;color:#2A2622;">
           </div>
-          <div style="display:flex;align-items:center;gap:6px;font-size:14px;">
+          <div class="m-hide" style="display:flex;align-items:center;gap:6px;font-size:14px;">
             <span style="color:#8C7B6B;margin-right:8px;">Trier</span>
             <sc-for list="{{ sorts }}" as="s" hint-placeholder-count="3">
               <button type="button" onClick="{{ s.select }}" style="min-height:40px;padding:8px 16px;border-radius:999px;border:1.5px solid {{ s.line }};background:#FFFFFF;font-family:Jost, sans-serif;font-size:14px;font-weight:500;color:#2A2622;cursor:pointer;" style-hover="border-color:#2A2622;">{{ s.label }}</button>
             </sc-for>
           </div>
+          <div class="m-only m-chips m-rail1" role="group" aria-label="Maison">
+            <sc-for list="{{ brands }}" as="b" hint-placeholder-count="5">
+              <button type="button" class="m-chip" aria-pressed="{{ b.pressed }}" onClick="{{ b.select }}">{{ b.label }} <span class="m-chip-n">{{ b.n }}</span></button>
+            </sc-for>
+          </div>
+          <div class="m-only m-chips m-rail2" role="group" aria-label="Catégorie">
+            <sc-for list="{{ catChips }}" as="c" hint-placeholder-count="6">
+              <button type="button" class="m-chip" aria-pressed="{{ c.pressed }}" onClick="{{ c.select }}">{{ c.label }}</button>
+            </sc-for>
+          </div>
+          <button type="button" class="m-only m-filterbtn" onClick="{{ openSheet }}"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 4h12M4 8h8M6 12h4"></path></svg>Filtrer</button>
+          <label class="m-only m-sortwrap"><span class="m-sortlbl">Trier</span><select class="m-sortsel" aria-label="Trier" onChange="{{ setSort }}"><option value="Maison" selected="{{ sortMaison }}">Maison</option><option value="Catégorie" selected="{{ sortCat }}">Catégorie</option><option value="Nom" selected="{{ sortNom }}">Nom</option></select></label>
         </div>
         <sc-if value="{{ apiDown }}" hint-placeholder-val="{{ false }}">
           <div style="margin:0 0 32px;padding:14px 20px;border-radius:12px;background:#F5F1EC;font-size:14px;color:#5A4E42;">Le catalogue en ligne est momentanément indisponible. Nous affichons la sélection enregistrée sur le site.</div>
         </sc-if>
-        <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:24px;row-gap:56px;">
+        <div class="m-cards" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:24px;row-gap:56px;">
           <sc-for list="{{ items }}" as="p" hint-placeholder-count="6">
             <dc-import name="MIZU-Carte" p="{{ p }}" height="380px" hint-size="100%,520px"></dc-import>
           </sc-for>
         </div>
         <sc-if value="{{ hasMore }}" hint-placeholder-val="{{ false }}">
-          <div style="display:flex;justify-content:center;margin-top:64px;">
+          <div class="m-more" style="display:flex;justify-content:center;margin-top:64px;">
             <button type="button" onClick="{{ more }}" style="min-height:48px;padding:14px 28px;border-radius:999px;border:1.5px solid #2A2622;background:#FFFFFF;font-family:Jost, sans-serif;font-size:16px;font-weight:500;color:#2A2622;cursor:pointer;" style-hover="background:#2A2622;color:#FFFFFF;">{{ moreLabel }}</button>
           </div>
         </sc-if>
+        <div class="m-only m-project"><span>Un projet complet ?</span><span>Architectes, promoteurs, hôtels : nous préparons un devis sur plan.</span><a href="MIZU%20Contact.dc.html">Nous contacter →</a></div>
         <sc-if value="{{ empty }}" hint-placeholder-val="{{ false }}">
           <div style="padding:96px 0;text-align:center;font-size:16px;color:#5A4E42;">Aucune pièce ne correspond à ces filtres.</div>
         </sc-if>
@@ -93,13 +110,18 @@ a:hover{color:#8C7B6B;}
 </x-dc>
 <script type="text/x-dc" data-dc-script>
 class Component extends DCLogic {
-  state = { brand: null, cat: 'Tout', sort: 'Maison', limit: 24, q: '' };
+  state = { brand: null, cat: 'Tout', sort: 'Maison', limit: 24, q: '', sheet: false };
   componentDidMount() {
     this.onReady = () => this.forceUpdate();
     window.addEventListener('mizu-ready', this.onReady);
     if (window.MIZU) this.forceUpdate();
   }
-  componentWillUnmount() { window.removeEventListener('mizu-ready', this.onReady); }
+  componentWillUnmount() { window.removeEventListener('mizu-ready', this.onReady); document.body.style.overflow = ''; }
+  setSheet(open) {
+    this.setState({ sheet: open });
+    document.body.style.overflow = open ? 'hidden' : '';
+    if (open) setTimeout(() => { const b = document.querySelector('.m-sheet-close'); if (b) b.focus(); }, 60);
+  }
   renderVals() {
     const M = window.MIZU;
     if (!M) return { brands: [], cats: [], sorts: [], items: [], countLabel: '' };
@@ -119,6 +141,7 @@ class Component extends DCLogic {
       label: label === 'Tout' ? 'Toutes les maisons' : label,
       n: label === 'Tout' ? P.length : P.filter((p) => p.brand === label).length,
       fw: on(label, brand) ? 600 : 400, ink: on(label, brand) ? '#2A2622' : '#5A4E42', dot: on(label, brand) ? '#2A2622' : 'transparent',
+      pressed: on(label, brand) ? 'true' : 'false',
       select: () => this.setState({ brand: label, cat: 'Tout', limit: 24 })
     }));
     const cc = {}; byBrand.forEach((p) => { cc[p.cat] = (cc[p.cat] || 0) + 1; });
@@ -127,12 +150,20 @@ class Component extends DCLogic {
       label: label === 'Tout' ? 'Toutes' : label,
       n: label === 'Tout' ? byBrand.length : byBrand.filter((p) => p.cat === label).length,
       fw: on(label, cat) ? 600 : 400, ink: on(label, cat) ? '#2A2622' : '#5A4E42', dot: on(label, cat) ? '#2A2622' : 'transparent',
+      pressed: on(label, cat) ? 'true' : 'false',
       select: () => this.setState({ cat: label, limit: 24 })
     }));
+    const catChips = cats.slice(0, 9);
     const sorts = ['Maison', 'Catégorie', 'Nom'].map((label) => ({ label, line: label === sort ? '#2A2622' : '#E4DED6', select: () => this.setState({ sort: label }) }));
     const total = items.length;
     return {
-      brands, cats, sorts,
+      brands, cats, sorts, catChips,
+      sheetCls: this.state.sheet ? 'is-open' : '',
+      openSheet: () => this.setSheet(true),
+      closeSheet: () => this.setSheet(false),
+      seeLabel: 'Voir ' + total + (total > 1 ? ' pièces' : ' pièce'),
+      setSort: (e) => this.setState({ sort: e.target.value }),
+      sortMaison: sort === 'Maison', sortCat: sort === 'Catégorie', sortNom: sort === 'Nom',
       apiDown: M.catalogStatus && M.catalogStatus() === 'error',
       items: items.slice(0, limit),
       hasMore: total > limit,
