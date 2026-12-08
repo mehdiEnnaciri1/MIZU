@@ -1,6 +1,7 @@
 {
   "rewrites": [
     { "source": "/", "destination": "/MIZU%20Accueil%20Desktop%20v2.dc.html" },
-    { "source": "/admin", "destination": "/admin.html" }
+    { "source": "/admin", "destination": "/admin.html" },
+    { "source": "/api/catalog/:type(products|categories|brands|finishes)", "destination": "/api/catalog?type=:type" }
   ]
 }

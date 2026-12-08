@@ -19,8 +19,9 @@ http.createServer((req, res) => {
     res.status = (c) => { res.statusCode = c; return res; };
     res.json = (o) => { res.setHeader('Content-Type', 'application/json'); res.end(JSON.stringify(o)); };
     req.query = Object.fromEntries(u.searchParams);
-    const f = path.join(root, p + '.js');
-    if (!f.startsWith(path.join(root, 'api')) || path.basename(f).startsWith('_') || !fs.existsSync(f) || !p.startsWith('/api/catalog/')) { res.statusCode = 404; return res.end('{}'); }
+    // /api/catalog/<type> est servi par api/catalog.js (comme la réécriture de vercel.json)
+    const f = /^\/api\/catalog\/(products|categories|brands|finishes)$/.test(p) ? path.join(root, 'api', 'catalog.js') : path.join(root, p + '.js');
+    if (!f.startsWith(path.join(root, 'api')) || path.basename(f).startsWith('_') || !fs.existsSync(f) || !p.startsWith('/api/catalog')) { res.statusCode = 404; return res.end('{}'); }
     return Promise.resolve(require(f)(req, res)).catch(() => { res.statusCode = 500; res.end('{}'); });
   }
   if (p === '/') p = '/MIZU Accueil Desktop v2.dc.html';
