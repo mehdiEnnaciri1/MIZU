@@ -8,6 +8,7 @@
 <body>
 <x-dc>
 <helmet>
+<link rel="stylesheet" href="mizu-mobile.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Jost:wght@300;400;500;600&family=Noto+Sans+JP:wght@300;400&display=swap">
 <style>
 html,body{margin:0;padding:0;background:#FFFFFF;}
@@ -20,29 +21,29 @@ input::placeholder,textarea::placeholder{color:#8C7B6B;}
 <script src="mizu-catalogue.js"></script>
 <script src="mizu-i18n.js"></script>
 </helmet>
-<div style="width:100%;min-width:1440px;background:#FFFFFF;color:#2A2622;font-family:Jost, sans-serif;-webkit-font-smoothing:antialiased;">
+<div class="m-root" style="width:100%;min-width:1440px;background:#FFFFFF;color:#2A2622;font-family:Jost, sans-serif;-webkit-font-smoothing:antialiased;">
   <dc-import name="MIZU-Header" variant="solid" hint-size="100%,76px"></dc-import>
 
   <section data-screen-label="En-tête sélection" style="position:relative;overflow:hidden;background:#F5F1EC;">
     <img src="img/amb/m1.jpg" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 55%;">
     <div style="position:absolute;inset:0;background:rgba(245,241,236,0.84);"></div>
-    <div style="position:relative;max-width:1440px;margin:0 auto;padding:88px 72px 80px;display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center;">
+    <div class="m-band" style="position:relative;max-width:1440px;margin:0 auto;padding:88px 72px 80px;display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center;">
       <span style="font-size:13px;letter-spacing:0.08em;color:#8C7B6B;"><a href="MIZU%20Accueil%20Desktop%20v2.dc.html" style-hover="color:#2A2622;">Accueil</a> &nbsp;/&nbsp; Ma sélection</span>
       <h1 style="margin:0;font-family:Jost, sans-serif;font-weight:500;font-size:40px;line-height:1.1;letter-spacing:0.02em;text-transform:uppercase;color:#0A0A0A;">Ma sélection</h1>
       <p style="margin:0;max-width:560px;font-size:16px;line-height:1.7;font-weight:300;color:#5A4E42;">Rassemblez vos pièces, nous vous adressons un devis détaillé sous 48 h.</p>
     </div>
   </section>
 
-  <section data-screen-label="Sélection et devis" style="padding:72px 0 160px;">
-    <div style="max-width:1440px;margin:0 auto;padding:0 72px;display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);column-gap:64px;align-items:start;">
+  <section class="m-psel" data-screen-label="Sélection et devis" style="padding:72px 0 160px;">
+    <div class="m-selgrid" style="max-width:1440px;margin:0 auto;padding:0 72px;display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);column-gap:64px;align-items:start;">
       <div>
         <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:20px;border-bottom:1px solid #2A2622;">
           <span style="font-size:14px;font-weight:600;letter-spacing:0.16em;text-transform:uppercase;">{{ countLabel }}</span>
           <a href="MIZU%20Catalogue.dc.html" style="font-size:14px;font-weight:500;color:#7D7063;text-decoration:underline;text-underline-offset:4px;" style-hover="color:#2A2622;">+ Ajouter des pièces</a>
         </div>
         <sc-for list="{{ lines }}" as="l" hint-placeholder-count="3">
-          <div style="display:grid;grid-template-columns:160px minmax(0,1fr) auto;column-gap:32px;align-items:center;padding:28px 0;border-bottom:1px solid #ECE7E0;">
-            <a href="MIZU%20Produit.dc.html?id={{ l.qid }}" style="position:relative;display:block;height:160px;border-radius:14px;background:#F3F1EE;overflow:hidden;">
+          <div class="m-line" style="display:grid;grid-template-columns:160px minmax(0,1fr) auto;column-gap:32px;align-items:center;padding:28px 0;border-bottom:1px solid #ECE7E0;">
+            <a class="m-line-img" href="MIZU%20Produit.dc.html?id={{ l.qid }}" style="position:relative;display:block;height:160px;border-radius:14px;background:#F3F1EE;overflow:hidden;">
               <sc-if value="{{ l.noSprite }}" hint-placeholder-val="{{ true }}"><img src="{{ l.img }}" alt="{{ l.name }}" style="position:absolute;inset:18px;width:calc(100% - 36px);height:calc(100% - 36px);object-fit:contain;mix-blend-mode:multiply;transform:scale({{ l.zoom }});"></sc-if><sc-if value="{{ l.hasSprite }}" hint-placeholder-val="{{ false }}"><div style="position:absolute;top:50%;left:50%;height:calc(100% - 36px);aspect-ratio:1;transform:translate(-50%,-50%);background-image:url({{ l.sprite.url }});background-size:{{ l.sprite.size }};background-position:{{ l.sprite.pos }};mix-blend-mode:multiply;"></div></sc-if>
             </a>
             <div style="display:flex;flex-direction:column;gap:6px;">
@@ -51,7 +52,7 @@ input::placeholder,textarea::placeholder{color:#8C7B6B;}
               <span style="font-size:14px;color:#5A4E42;">{{ l.cat }} · {{ l.finish }}</span>
               <span style="font-size:13px;color:#8C7B6B;">Réf. {{ l.ref }}</span>
             </div>
-            <div style="display:flex;flex-direction:column;align-items:flex-end;gap:16px;">
+            <div class="m-line-ctl" style="display:flex;flex-direction:column;align-items:flex-end;gap:16px;">
               <div style="display:flex;align-items:center;height:44px;border-radius:999px;border:1.5px solid #E4DED6;">
                 <button type="button" aria-label="Moins" onClick="{{ l.dec }}" style="width:40px;height:100%;background:none;border:0;font-size:18px;color:#2A2622;cursor:pointer;">−</button>
                 <span style="min-width:24px;text-align:center;font-size:15px;font-weight:500;">{{ l.qty }}</span>
@@ -68,14 +69,14 @@ input::placeholder,textarea::placeholder{color:#8C7B6B;}
             <a href="MIZU%20Catalogue.dc.html" style="display:inline-flex;align-items:center;min-height:48px;padding:14px 28px;border-radius:999px;background:#2A2622;color:#FFFFFF;font-size:15px;font-weight:500;" style-hover="background:#7D7063;color:#FFFFFF;">Voir le catalogue →</a>
           </div>
         </sc-if>
-        <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:48px;">
+        <div class="m-eng" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:48px;">
           <div style="display:flex;flex-direction:column;gap:6px;"><span style="font-size:15px;font-weight:600;">Devis sous 48 h</span><span style="font-size:14px;line-height:1.6;color:#5A4E42;">Prix, délais et disponibilités pour chaque pièce.</span></div>
           <div style="display:flex;flex-direction:column;gap:6px;"><span style="font-size:15px;font-weight:600;">Conseil technique</span><span style="font-size:14px;line-height:1.6;color:#5A4E42;">Compatibilité avec votre installation vérifiée.</span></div>
           <div style="display:flex;flex-direction:column;gap:6px;"><span style="font-size:15px;font-weight:600;">Sans engagement</span><span style="font-size:14px;line-height:1.6;color:#5A4E42;">Votre sélection reste modifiable à tout moment.</span></div>
         </div>
       </div>
 
-      <div style="position:sticky;top:108px;border-radius:24px;background:#F5F1EC;padding:44px 40px;">
+      <div class="m-qcard" style="position:sticky;top:108px;border-radius:24px;background:#F5F1EC;padding:44px 40px;">
         <sc-if value="{{ notSent }}" hint-placeholder-val="{{ true }}">
           <div style="display:flex;flex-direction:column;gap:24px;">
             <h2 style="margin:0;font-family:Jost, sans-serif;font-weight:500;font-size:26px;letter-spacing:0.02em;text-transform:uppercase;color:#0A0A0A;">Demande de devis</h2>
@@ -98,7 +99,7 @@ input::placeholder,textarea::placeholder{color:#8C7B6B;}
                 <span style="font-size:13px;color:#5A4E42;">Votre activité</span>
                 <div style="display:flex;gap:8px;flex-wrap:wrap;">
                   <sc-for list="{{ jobs }}" as="j" hint-placeholder-count="4">
-                    <button type="button" onClick="{{ j.select }}" style="min-height:40px;padding:8px 16px;border-radius:999px;border:1.5px solid {{ j.line }};background:{{ j.bg }};color:{{ j.ink }};font-family:Jost, sans-serif;font-size:13px;font-weight:500;cursor:pointer;">{{ j.label }}</button>
+                    <button class="m-qchip" type="button" onClick="{{ j.select }}" style="min-height:40px;padding:8px 16px;border-radius:999px;border:1.5px solid {{ j.line }};background:{{ j.bg }};color:{{ j.ink }};font-family:Jost, sans-serif;font-size:13px;font-weight:500;cursor:pointer;">{{ j.label }}</button>
                   </sc-for>
                 </div>
               </div>
@@ -107,12 +108,12 @@ input::placeholder,textarea::placeholder{color:#8C7B6B;}
               <span style="font-size:13px;color:#5A4E42;">Échéance des travaux</span>
               <div style="display:flex;gap:8px;flex-wrap:wrap;">
                 <sc-for list="{{ delays }}" as="d" hint-placeholder-count="3">
-                  <button type="button" onClick="{{ d.select }}" style="min-height:40px;padding:8px 16px;border-radius:999px;border:1.5px solid {{ d.line }};background:{{ d.bg }};color:{{ d.ink }};font-family:Jost, sans-serif;font-size:13px;font-weight:500;cursor:pointer;">{{ d.label }}</button>
+                  <button class="m-qchip" type="button" onClick="{{ d.select }}" style="min-height:40px;padding:8px 16px;border-radius:999px;border:1.5px solid {{ d.line }};background:{{ d.bg }};color:{{ d.ink }};font-family:Jost, sans-serif;font-size:13px;font-weight:500;cursor:pointer;">{{ d.label }}</button>
                 </sc-for>
               </div>
             </div>
             <textarea placeholder="Précisions sur votre projet" rows="3" value="{{ f.notes }}" onChange="{{ setNotes }}" style="padding:12px 0;border:0;border-bottom:1px solid #D9D1C7;outline:none;background:transparent;resize:vertical;font-family:Jost, sans-serif;font-size:15px;color:#2A2622;"></textarea>
-            <button type="button" onClick="{{ toggleVisit }}" style="display:flex;align-items:center;gap:12px;padding:0;background:none;border:0;font-family:Jost, sans-serif;font-size:14px;color:#2A2622;cursor:pointer;text-align:left;"><span style="width:20px;height:20px;border-radius:4px;border:1.5px solid #2A2622;background:{{ visitBg }};display:grid;place-items:center;color:#FFFFFF;font-size:12px;">{{ visitMark }}</span>Je souhaite aussi une consultation au showroom</button>
+            <button class="m-qvisit" type="button" onClick="{{ toggleVisit }}" style="display:flex;align-items:center;gap:12px;padding:0;background:none;border:0;font-family:Jost, sans-serif;font-size:14px;color:#2A2622;cursor:pointer;text-align:left;"><span style="width:20px;height:20px;border-radius:4px;border:1.5px solid #2A2622;background:{{ visitBg }};display:grid;place-items:center;color:#FFFFFF;font-size:12px;">{{ visitMark }}</span>Je souhaite aussi une consultation au showroom</button>
             <button type="button" onClick="{{ send }}" style="min-height:54px;border-radius:999px;border:0;background:{{ sendBg }};color:#FFFFFF;font-family:Jost, sans-serif;font-size:16px;font-weight:500;cursor:{{ sendCursor }};" style-hover="background:#7D7063;">{{ sendLabel }}</button>
             <sc-if value="{{ hasErr }}" hint-placeholder-val="{{ false }}"><span style="font-size:13px;color:#A4462F;">{{ errText }}</span></sc-if>
             <span style="font-size:12px;line-height:1.6;color:#8C7B6B;">Vos données servent uniquement à établir votre devis.</span>
