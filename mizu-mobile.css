@@ -216,4 +216,35 @@
   .m-qvisit{min-height:44px}
   .m-qcard input,.m-qcard textarea{font-size:16px !important}
   .m-qcard h2{font-size:22px !important}
+
+  /* ---------- Showroom ---------- */
+  .m-hero2{height:300px !important;min-height:0 !important}
+  .m-hero2-in{padding:64px 20px 0 !important;gap:12px !important}
+  .m-hero2-in h1{font-size:28px !important;line-height:1.2 !important;letter-spacing:.05em !important}
+  .m-addr{padding:40px 0 32px !important}
+  .m-addr-in{padding:0 20px !important}
+  .m-addr-in h2{font-size:22px !important;margin-bottom:20px !important}
+  .m-infogrid{grid-template-columns:1fr !important;margin-top:32px !important}
+  .m-infogrid > div{border-left:0 !important;border-right:0 !important;padding:24px 8px 20px !important}
+  .m-infogrid > div + div{border-top:1px solid #ECE7E0}
+  .m-infogrid a{display:flex;align-items:center;min-height:44px}
+  .m-book{background:#fff !important;padding:0 0 56px !important}
+  .m-book-in{padding:0 20px !important}
+  .m-bookcard{background:#F5F1EC !important;box-shadow:none !important;padding:28px 20px !important;border-radius:24px !important}
+  .m-bookcard h2{font-size:22px !important;line-height:1.25 !important}
+  .m-kinds{grid-template-columns:1fr !important;gap:10px !important}
+  .m-kinds button{min-height:64px}
+  .m-days{display:flex !important;overflow-x:auto;gap:8px !important;margin:0 -20px;padding:2px 20px;scrollbar-width:none}
+  .m-days::-webkit-scrollbar{display:none}
+  .m-days button{flex:0 0 68px;min-height:88px}
+  .m-slots{display:grid !important;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px !important}
+  .m-slots button{padding:0 !important}
+  .m-coords{grid-template-columns:1fr !important}
+  .m-coords input,.m-coords textarea{font-size:16px !important}
+  .m-brandrow{flex-wrap:wrap;gap:8px !important}
+  .m-brandrow > span{flex:0 0 100%;margin:0 0 4px !important}
+  .m-brandrow button{min-height:44px !important}
+  .m-sumrow{flex-direction:column;align-items:stretch !important;gap:14px;text-align:center}
+  .m-sumrow button{justify-content:center;min-height:54px !important}
+  .m-err{text-align:center !important}
 }
