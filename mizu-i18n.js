@@ -19,7 +19,7 @@
     'Un minimalisme sculptural en acier inoxydable, pour le dedans comme pour le jardin.': 'Sculptural minimalism in stainless steel, for indoors and the garden.',
     'Douches extérieures': 'Outdoor showers', 'Colonnes de douche': 'Shower columns', 'Robinetterie inox': 'Stainless steel taps', 'Accessoires': 'Accessories', 'Explorer l’univers JEE-O': 'Explore the world of JEE-O',
     'La précision japonaise au service de l’hygiène absolue.': 'Japanese precision in the service of absolute hygiene.',
-    'Voir la fiche': 'View product', 'Voir la fiche →': 'View product →', 'Fiche': 'Details', 'Devis': 'Quote', 'Toute la sélection': 'View all',
+    'Sur demande': 'On request', 'Le catalogue en ligne est momentanément indisponible. Nous affichons la sélection enregistrée sur le site.': 'The online catalogue is temporarily unavailable. Showing the selection saved on the site.', 'Voir la fiche': 'View product', 'Voir la fiche →': 'View product →', 'Fiche': 'Details', 'Devis': 'Quote', 'Toute la sélection': 'View all',
     'TOTO · Pièce maîtresse': 'TOTO · Masterpiece', 'Baignoire à flottaison ZERO DIMENSION': 'ZERO DIMENSION floating bathtub',
     'Une position allongée en apesanteur, un appuie-tête réglable à effet cascade, et la fonction massante HYDROHANDS.': 'A weightless reclining position, an adjustable cascade headrest and the HYDROHANDS massage function.',
     'Demander un devis': 'Request a quote', 'Réf. PJYD2200PWEE': 'Ref. PJYD2200PWEE', 'Réf.': 'Ref.',
@@ -144,6 +144,7 @@
     if (!k) return s;
     if (D[k] !== undefined) return D[k];
     const X = window.MIZU_I18N_EXTRA; if (X && X[k] !== undefined) return X[k];
+    const A = window.MIZU_TR_ALIAS; if (A && A[k] && A[k] !== k) { const a = tr(A[k]); if (a !== A[k]) return a; } // texte Odoo = texte local déjà traduit
     for (const [re, rep] of RULES) {
       if (re.test(k)) { const r = typeof rep === 'function' ? k.replace(re, rep) : k.replace(re, rep); if (r && r !== 'null' && r !== k) return r; }
     }

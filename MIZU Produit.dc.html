@@ -49,6 +49,7 @@ a:hover{color:#8C7B6B;}
           <p style="margin:0 0 14px;font-size:13px;letter-spacing:0.2em;text-transform:uppercase;font-weight:500;color:#8C7B6B;">{{ p.brand }} · {{ p.cat }}</p>
           <h1 style="margin:0 0 10px;font-family:Jost, sans-serif;font-weight:500;font-size:36px;line-height:1.15;letter-spacing:0.02em;text-transform:uppercase;color:#0A0A0A;text-wrap:balance;">{{ title }}</h1>
           <span style="font-size:14px;letter-spacing:0.04em;color:#8C7B6B;">Réf. {{ p.ref }}</span>
+          <sc-if value="{{ onRequest }}" hint-placeholder-val="{{ false }}"><span style="margin-top:12px;align-self:flex-start;padding:6px 14px;border-radius:999px;background:#F5F1EC;font-size:13px;font-weight:500;letter-spacing:0.04em;color:#5A4E42;">Sur demande</span></sc-if>
           <p style="margin:28px 0 16px;font-size:16px;line-height:1.8;font-weight:300;color:#5A4E42;text-wrap:pretty;white-space:pre-line;">{{ desc }}</p>
           <sc-if value="{{ hasUrl }}" hint-placeholder-val="{{ false }}">
             <a href="{{ p.url }}" target="_blank" rel="noopener" style="align-self:flex-start;margin-bottom:28px;font-size:14px;font-weight:500;color:#7D7063;text-decoration:underline;text-underline-offset:4px;" style-hover="color:#2A2622;">Voir sur le site officiel ↗</a>
@@ -83,7 +84,7 @@ a:hover{color:#8C7B6B;}
                 <span style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:500;">Télécharger<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 2v10M4.5 7.5L9 12l4.5-4.5M3 15.5h12"></path></svg></span>
               </button>
             </sc-for>
-            <sc-if value="{{ noDocs }}" hint-placeholder-val="{{ true }}">
+            <sc-if value="{{ showOfficial }}" hint-placeholder-val="{{ true }}">
               <div style="display:flex;flex-direction:column;gap:12px;padding:20px;border-radius:14px;background:#F5F1EC;">
                 <span style="font-size:14px;line-height:1.6;color:#5A4E42;">Fiche technique, notice d’installation et fichiers CAO de cette pièce.</span>
                 <div style="display:flex;gap:10px;flex-wrap:wrap;">
@@ -182,7 +183,8 @@ class Component extends DCLogic {
     const q = encodeURIComponent(p.ref || p.name || '');
     if (p.brand === 'TOTO') return 'https://eu.toto.com/fr/search?q=' + q;
     if (p.brand === 'JEE-O') return 'https://jee-o.com/fr/?s=' + q;
-    return 'https://bagnodesign.it/?s=' + q;
+    if (p.brand === 'BAGNODESIGN') return 'https://bagnodesign.it/?s=' + q;
+    return ''; // marque inconnue : pas de site officiel à proposer
   }
   deliver(t) {
     if (!t) return;
@@ -243,11 +245,13 @@ class Component extends DCLogic {
   renderVals() {
     const M = window.MIZU;
     if (!M) return { p: {}, gallery: [], finishes: [], panels: [], related: [] };
+    if (M.pending && M.pending(M.param('id'))) return { p: {}, gallery: [], finishes: [], panels: [], related: [], docs: [] }; // pièce Odoo en cours de chargement : pas de fiche par défaut à la place
     const p = M.byId(M.param('id')) || M.byId(this.props.productId ?? 'neorest') || M.products[0];
-    const mKey = Object.values(M.maisons).find((m) => m.name === p.brand).key;
-    const maison = M.maisons[mKey];
+    const mFound = Object.values(M.maisons).find((m) => m.name === p.brand);
+    const mKey = mFound ? mFound.key : '';
+    const maison = mFound || { origin: 'MIZU', amb: [] }; // marque hors des 4 maisons (catalogue Odoo)
     const { img, fin, qty, open, added } = this.state;
-    const srcs = [{ src: p.img, prod: true }, ...maison.amb.map((s) => ({ src: s, prod: false }))];
+    const srcs = [{ src: p.imgLg || p.img, prod: true }, ...maison.amb.map((s) => ({ src: s, prod: false }))];
     const gallery = srcs.map((g, i) => ({
       src: g.src,
       isSprite: g.prod && !!p.sprite,
@@ -274,7 +278,7 @@ class Component extends DCLogic {
       finishes = fl.map((f, i) => ({ name: f[0], short: f[0], hex: f[1], ring: i === fin ? '#2A2622' : '#E4DED6', href: '#', select: (e) => { e.preventDefault(); this.setState({ fin: i }); } }));
     }
     const finishName = p.ext ? (p.finish || 'Standard') : fl[Math.min(fin, fl.length - 1)][0];
-    const specRows = [{ k: 'Maison', v: p.brand + ' · ' + maison.origin }, { k: 'Catégorie', v: p.cat }, p.dims ? { k: 'Dimensions', v: p.dims } : null, { k: 'Référence', v: p.ref }, p.ext ? { k: 'Variantes', v: finishes.length + ' finition' + (finishes.length > 1 ? 's' : '') } : null].filter(Boolean);
+    const specRows = [{ k: 'Maison', v: mFound ? p.brand + ' · ' + maison.origin : p.brand }, { k: 'Catégorie', v: p.cat }, p.dims ? { k: 'Dimensions', v: p.dims } : null, { k: 'Référence', v: p.ref }, p.ext ? { k: 'Variantes', v: finishes.length + ' finition' + (finishes.length > 1 ? 's' : '') } : null].filter(Boolean);
     const panelData = [
       { title: 'Caractéristiques', rows: specRows },
       p.tech ? { title: 'Technologies', rows: p.tech.map((t) => ({ k: t, v: 'Technologie TOTO' })) } : null,
@@ -292,8 +296,10 @@ class Component extends DCLogic {
       title: p.model || p.name,
       desc,
       hasUrl: !!p.url,
+      onRequest: !!p.onRequest,
       docs: M.docsFor(p).map((d) => ({ path: d.path, file: d.file, label: d.label, extLabel: d.ext.toUpperCase(), open: () => this.openModal({ kind: 'file', path: d.path, file: d.file, label: d.label }) })),
       noDocs: M.docsFor(p).length === 0,
+      showOfficial: M.docsFor(p).length === 0 && !!this.officialUrl(p),
       openOfficial: () => this.openModal({ kind: 'url', url: this.officialUrl(p), label: 'Fiche technique' }),
       ...this.modalVals(p),
       spriteOn: !!p.sprite && img === 0,
