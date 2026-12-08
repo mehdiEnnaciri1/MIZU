@@ -48,6 +48,10 @@ unpkg.com (React, ReactDOM, Babel : sans lui le site ne s'affiche pas), Google F
 À déployer : environ 42 Mo (`img/` 20 Mo, `docs/` 20,5 Mo, catalogue 1,45 Mo). Documents : seulement BAGNODESIGN (8 PDF + 7 DWG).
 Risques : noms de fichiers avec espaces ; pas de SEO (HTML initial vide) ; catalogue de 1,45 Mo téléchargé à chaque page ; images en hotlink ; desktop uniquement (min 1440 px) ; `data/` et `uploads/` à ne pas publier.
 
+## Mobile (≤ 899 px)
+
+Un seul fichier, `mizu-mobile.css`, chargé par un `<link>` dans le `<helmet>` de chaque page et de chaque composant (En-tête, Pied de page, Carte). Toutes les règles sont sous `@media (max-width:899px)` : le desktop (≥ 900 px) n'est pas modifié. Les styles de pages sont inline, donc les règles mobile utilisent `!important` et des classes d'accroche `m-*` ajoutées aux éléments (`m-header`, `m-drawer`, `m-card-*`, `m-fgrid`, `m-chips`, etc.). Pas d'état `isMobile` en JavaScript, sauf l'accordéon Technologie TOTO de l'accueil (pas de rotation automatique sous 900 px).
+
 ## Lancer en local
 
 `file://` ne marche pas (fetch). Utiliser `npx serve .` puis ouvrir `http://localhost:3000/MIZU%20Accueil%20Desktop%20v2.dc.html`. Régénérer `mizu-docs.js` : `node tools/build-docs.js`.
