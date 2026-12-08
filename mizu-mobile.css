@@ -275,4 +275,22 @@
   .m-coll h2{font-size:26px !important}
   .m-callsec > div{padding:56px 20px !important}
   .m-callsec h2{font-size:26px !important}
+
+  /* ---------- Projets ---------- */
+  .m-hero2.m-hero2{height:260px !important}
+  .m-projsec{padding:32px 0 56px !important}
+  .m-projin{padding:0 20px !important}
+  .m-projin .m-sechead p{font-size:15px !important;line-height:1.7 !important}
+  .m-projgrid{display:flex !important;flex-direction:column;gap:36px !important}
+  .m-projgrid > button{width:100%;gap:14px !important}
+  .m-proj-img{height:300px !important;border-radius:24px !important}
+  .m-proj-img span{top:14px !important;left:14px !important}
+  .m-proj-meta{flex-wrap:wrap;gap:6px 16px !important}
+  .m-proj-meta span:first-child{font-size:20px !important}
+  .m-pm-wrap{padding:12px !important;align-items:end}
+  .m-pm{grid-template-columns:1fr !important;max-height:calc(100vh - 24px) !important;border-radius:20px !important}
+  .m-pm-img{min-height:240px !important;height:240px}
+  .m-pm-txt{padding:28px 20px 24px !important}
+  .m-pm-txt h2{font-size:24px !important}
+  .m-pm-txt a{margin-top:24px !important;width:100%;justify-content:center}
 }
