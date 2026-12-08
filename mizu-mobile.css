@@ -371,4 +371,15 @@
   .m-nofind{flex-direction:column;gap:8px;margin-top:40px;padding:24px;border-radius:20px;background:#F5F1EC;font-size:14px;line-height:1.6;color:#5A4E42}
   .m-nofind span:first-child{font-size:16px;font-weight:600;color:var(--m-ink)}
   .m-nofind a{display:flex;align-items:center;min-height:44px;font-weight:500;color:var(--m-brown);text-decoration:underline;text-underline-offset:4px}
+
+  /* ---------- Zones tactiles (liens courts) ---------- */
+  .m-hlogo{height:44px !important}
+  .m-hlogo img{top:10px !important;bottom:10px !important;height:auto !important}
+  .m-band a,.m-hero2-in a,.m-chero-in a{display:inline-block;padding:13px 4px;margin:-13px -4px}
+  .m-crumb{padding:13px 0 !important;margin:-13px 0 3px !important}
+  .m-crumb a{display:inline-block;padding:13px 4px;margin:-13px -4px}
+  .m-selgrid > div:first-child > div:first-child a{display:inline-flex;align-items:center;min-height:44px}
+  .m-line > div:nth-child(2) a{display:inline-block;padding:12px 0}
+  .m-sortsel{height:44px !important}
+  .m-pinfo > a{min-height:44px;align-items:center}
 }
