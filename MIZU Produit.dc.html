@@ -8,6 +8,7 @@
 <body>
 <x-dc>
 <helmet>
+<link rel="stylesheet" href="mizu-mobile.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Jost:wght@300;400;500;600&family=Noto+Sans+JP:wght@300;400&display=swap">
 <style>
 html,body{margin:0;padding:0;background:#FFFFFF;}
@@ -20,24 +21,24 @@ a:hover{color:#8C7B6B;}
 <script src="mizu-docs.js"></script>
 <script src="mizu-i18n.js"></script>
 </helmet>
-<div style="width:100%;min-width:1440px;background:#FFFFFF;color:#2A2622;font-family:Jost, sans-serif;-webkit-font-smoothing:antialiased;">
+<div class="m-root" style="width:100%;min-width:1440px;background:#FFFFFF;color:#2A2622;font-family:Jost, sans-serif;-webkit-font-smoothing:antialiased;">
   <dc-import name="MIZU-Header" variant="solid" hint-size="100%,76px"></dc-import>
 
-  <section data-screen-label="Fiche produit" style="padding:40px 0 144px;">
-    <div style="max-width:1440px;margin:0 auto;padding:0 72px;">
-      <span style="display:block;margin-bottom:32px;font-size:13px;letter-spacing:0.06em;color:#8C7B6B;"><a href="MIZU%20Accueil%20Desktop%20v2.dc.html" style-hover="color:#2A2622;">Accueil</a> &nbsp;/&nbsp; <a href="MIZU%20Maison.dc.html?m={{ mKey }}" style-hover="color:#2A2622;">{{ p.brand }}</a> &nbsp;/&nbsp; <a href="MIZU%20Catalogue.dc.html" style-hover="color:#2A2622;">{{ p.cat }}</a> &nbsp;/&nbsp; <span style="color:#2A2622;">{{ title }}</span></span>
-      <div style="display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);column-gap:72px;align-items:start;">
+  <section class="m-psec" data-screen-label="Fiche produit" style="padding:40px 0 144px;">
+    <div class="m-pwrap" style="max-width:1440px;margin:0 auto;padding:0 72px;">
+      <span class="m-crumb" style="display:block;margin-bottom:32px;font-size:13px;letter-spacing:0.06em;color:#8C7B6B;"><a href="MIZU%20Accueil%20Desktop%20v2.dc.html" style-hover="color:#2A2622;">Accueil</a> &nbsp;/&nbsp; <a href="MIZU%20Maison.dc.html?m={{ mKey }}" style-hover="color:#2A2622;">{{ p.brand }}</a> &nbsp;/&nbsp; <a href="MIZU%20Catalogue.dc.html" style-hover="color:#2A2622;">{{ p.cat }}</a> &nbsp;/&nbsp; <span style="color:#2A2622;">{{ title }}</span></span>
+      <div class="m-pgrid" style="display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);column-gap:72px;align-items:start;">
         <div style="display:flex;flex-direction:column;gap:16px;">
-          <div style="position:relative;height:680px;border-radius:24px;background:#F3F1EE;overflow:hidden;">
+          <div class="m-gal-main" style="position:relative;height:680px;border-radius:24px;background:#F3F1EE;overflow:hidden;">
             <sc-for list="{{ gallery }}" as="g" hint-placeholder-count="1">
-              <img src="{{ g.src }}" alt="{{ p.name }}" style="position:absolute;inset:{{ g.inset }};width:{{ g.w }};height:{{ g.h }};object-fit:{{ g.fit }};mix-blend-mode:{{ g.blend }};transform:scale({{ g.zoom }});opacity:{{ g.op }};transition:opacity 500ms ease;">
+              <img class="{{ g.cls }}" src="{{ g.src }}" alt="{{ p.name }}" style="position:absolute;inset:{{ g.inset }};width:{{ g.w }};height:{{ g.h }};object-fit:{{ g.fit }};mix-blend-mode:{{ g.blend }};transform:scale({{ g.zoom }});opacity:{{ g.op }};transition:opacity 500ms ease;">
             </sc-for>
             <sc-if value="{{ spriteOn }}" hint-placeholder-val="{{ false }}"><div role="img" aria-label="{{ p.name }}" style="position:absolute;top:50%;left:50%;height:calc(100% - 160px);max-width:calc(100% - 160px);aspect-ratio:1;transform:translate(-50%,-50%);background-image:url({{ p.sprite.url }});background-size:{{ p.sprite.size }};background-position:{{ p.sprite.pos }};mix-blend-mode:multiply;"></div></sc-if>
             <span style="position:absolute;top:20px;left:20px;padding:8px 14px;border-radius:999px;background:#FFFFFF;font-size:12px;font-weight:600;letter-spacing:0.08em;">{{ p.brand }}</span>
           </div>
-          <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;">
+          <div class="m-thumbs" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;">
             <sc-for list="{{ gallery }}" as="g" hint-placeholder-count="3">
-              <button type="button" onClick="{{ g.select }}" style="position:relative;height:128px;padding:0;border-radius:14px;border:1.5px solid {{ g.line }};background:#F3F1EE;overflow:hidden;cursor:pointer;">
+              <button class="m-thumb" type="button" onClick="{{ g.select }}" style="position:relative;height:128px;padding:0;border-radius:14px;border:1.5px solid {{ g.line }};background:#F3F1EE;overflow:hidden;cursor:pointer;">
                 <img src="{{ g.src }}" alt="" style="position:absolute;inset:{{ g.tInset }};width:{{ g.tW }};height:{{ g.tH }};object-fit:{{ g.fit }};mix-blend-mode:{{ g.blend }};opacity:{{ g.tOp }};">
                 <sc-if value="{{ g.isSprite }}" hint-placeholder-val="{{ false }}"><div style="position:absolute;top:50%;left:50%;height:calc(100% - 28px);aspect-ratio:1;transform:translate(-50%,-50%);background-image:url({{ p.sprite.url }});background-size:{{ p.sprite.size }};background-position:{{ p.sprite.pos }};mix-blend-mode:multiply;"></div></sc-if>
               </button>
@@ -45,9 +46,9 @@ a:hover{color:#8C7B6B;}
           </div>
         </div>
 
-        <div style="position:sticky;top:108px;display:flex;flex-direction:column;">
+        <div class="m-pinfo" style="position:sticky;top:108px;display:flex;flex-direction:column;">
           <p style="margin:0 0 14px;font-size:13px;letter-spacing:0.2em;text-transform:uppercase;font-weight:500;color:#8C7B6B;">{{ p.brand }} · {{ p.cat }}</p>
-          <h1 style="margin:0 0 10px;font-family:Jost, sans-serif;font-weight:500;font-size:36px;line-height:1.15;letter-spacing:0.02em;text-transform:uppercase;color:#0A0A0A;text-wrap:balance;">{{ title }}</h1>
+          <h1 class="m-ptitle" style="margin:0 0 10px;font-family:Jost, sans-serif;font-weight:500;font-size:36px;line-height:1.15;letter-spacing:0.02em;text-transform:uppercase;color:#0A0A0A;text-wrap:balance;">{{ title }}</h1>
           <span style="font-size:14px;letter-spacing:0.04em;color:#8C7B6B;">Réf. {{ p.ref }}</span>
           <sc-if value="{{ onRequest }}" hint-placeholder-val="{{ false }}"><span style="margin-top:12px;align-self:flex-start;padding:6px 14px;border-radius:999px;background:#F5F1EC;font-size:13px;font-weight:500;letter-spacing:0.04em;color:#5A4E42;">Sur demande</span></sc-if>
           <p style="margin:28px 0 16px;font-size:16px;line-height:1.8;font-weight:300;color:#5A4E42;text-wrap:pretty;white-space:pre-line;">{{ desc }}</p>
@@ -59,12 +60,12 @@ a:hover{color:#8C7B6B;}
             <span style="font-size:14px;"><span style="font-weight:600;">Finition</span> <span style="color:#5A4E42;margin-left:8px;">{{ finishName }}</span></span>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
               <sc-for list="{{ finishes }}" as="f" hint-placeholder-count="2">
-                <a href="{{ f.href }}" onClick="{{ f.select }}" title="{{ f.name }}" style="display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:6px 14px 6px 8px;border-radius:999px;border:1.5px solid {{ f.ring }};background:#FFFFFF;font-size:13px;color:#2A2622;" style-hover="border-color:#2A2622;color:#2A2622;"><span style="width:24px;height:24px;border-radius:50%;background:{{ f.hex }};border:1px solid rgba(42,38,34,0.15);"></span>{{ f.short }}</a>
+                <a class="m-fin" href="{{ f.href }}" onClick="{{ f.select }}" title="{{ f.name }}" style="display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:6px 14px 6px 8px;border-radius:999px;border:1.5px solid {{ f.ring }};background:#FFFFFF;font-size:13px;color:#2A2622;" style-hover="border-color:#2A2622;color:#2A2622;"><span style="width:24px;height:24px;border-radius:50%;background:{{ f.hex }};border:1px solid rgba(42,38,34,0.15);"></span>{{ f.short }}</a>
               </sc-for>
             </div>
           </div>
 
-          <div style="display:flex;gap:12px;padding-top:8px;">
+          <div class="m-buyrow" style="display:flex;gap:12px;padding-top:8px;">
             <div style="display:flex;align-items:center;height:52px;border-radius:999px;border:1.5px solid #E4DED6;">
               <button type="button" aria-label="Moins" onClick="{{ dec }}" style="width:48px;height:100%;background:none;border:0;font-size:20px;color:#2A2622;cursor:pointer;">−</button>
               <span style="min-width:28px;text-align:center;font-size:16px;font-weight:500;">{{ qty }}</span>
@@ -94,7 +95,7 @@ a:hover{color:#8C7B6B;}
             </sc-if>
           </div>
 
-          <div style="margin-top:36px;border-top:1px solid #2A2622;">
+          <div class="m-hide" style="margin-top:36px;border-top:1px solid #2A2622;">
             <sc-for list="{{ panels }}" as="a" hint-placeholder-count="3">
               <div style="border-bottom:1px solid #ECE7E0;">
                 <button type="button" onClick="{{ a.toggle }}" style="width:100%;display:flex;justify-content:space-between;align-items:center;min-height:60px;padding:0;background:none;border:0;font-family:Jost, sans-serif;font-size:14px;font-weight:600;letter-spacing:0.14em;text-transform:uppercase;color:#2A2622;cursor:pointer;text-align:left;">{{ a.title }}<span style="font-size:22px;font-weight:300;letter-spacing:0;">{{ a.sign }}</span></button>
@@ -110,15 +111,27 @@ a:hover{color:#8C7B6B;}
               </div>
             </sc-for>
           </div>
+          <div class="m-only m-details">
+            <sc-for list="{{ panels }}" as="a" hint-placeholder-count="3">
+              <details class="m-det" open="{{ a.isOpen }}">
+                <summary class="m-det-sum"><span>{{ a.title }}</span><span class="m-det-sign" aria-hidden="true"></span></summary>
+                <div class="m-det-body">
+                  <sc-for list="{{ a.rowsList }}" as="r" hint-placeholder-count="2">
+                    <div class="m-det-row"><span>{{ r.k }}</span><span>{{ r.v }}</span></div>
+                  </sc-for>
+                </div>
+              </details>
+            </sc-for>
+          </div>
         </div>
       </div>
     </div>
   </section>
 
-  <section data-screen-label="Recommandations" style="padding:0 0 160px;">
+  <section class="m-recsec" data-screen-label="Recommandations" style="padding:0 0 160px;">
     <div style="max-width:1440px;margin:0 auto;padding:0 72px;">
-      <h2 style="margin:0 0 56px;font-family:Jost, sans-serif;font-weight:500;font-size:36px;line-height:1.1;letter-spacing:0.02em;text-transform:uppercase;color:#0A0A0A;text-align:center;">Vous aimerez aussi</h2>
-      <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));column-gap:24px;row-gap:48px;">
+      <h2 class="m-rech2" style="margin:0 0 56px;font-family:Jost, sans-serif;font-weight:500;font-size:36px;line-height:1.1;letter-spacing:0.02em;text-transform:uppercase;color:#0A0A0A;text-align:center;">Vous aimerez aussi</h2>
+      <div class="m-cards" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));column-gap:24px;row-gap:48px;">
         <sc-for list="{{ related }}" as="r" hint-placeholder-count="4">
           <dc-import name="MIZU-Carte" p="{{ r }}" hint-size="100%,480px"></dc-import>
         </sc-for>
@@ -126,9 +139,13 @@ a:hover{color:#8C7B6B;}
     </div>
   </section>
 
+  <sc-if value="{{ hasProduct }}" hint-placeholder-val="{{ false }}">
+    <div class="m-only m-buybar"><div class="m-buybar-txt"><span>{{ p.ref }}</span><span>{{ title }} × {{ qty }}</span></div><button type="button" class="m-buybar-btn" onClick="{{ add }}">{{ addLabel }}</button></div>
+  </sc-if>
+
   <sc-if value="{{ modalOpen }}" hint-placeholder-val="{{ false }}">
-    <div onClick="{{ closeModal }}" style="position:fixed;inset:0;z-index:120;background:rgba(42,38,34,0.55);display:grid;place-items:center;padding:32px;font-family:Jost, sans-serif;">
-      <div onClick="{{ stop }}" role="dialog" aria-modal="true" style="position:relative;width:min(560px, 100%);max-height:calc(100vh - 64px);overflow:auto;border-radius:24px;background:#FFFFFF;padding:48px 48px 40px;color:#2A2622;">
+    <div class="m-modal-wrap" onClick="{{ closeModal }}" style="position:fixed;inset:0;z-index:120;background:rgba(42,38,34,0.55);display:grid;place-items:center;padding:32px;font-family:Jost, sans-serif;">
+      <div class="m-modal" onClick="{{ stop }}" role="dialog" aria-modal="true" style="position:relative;width:min(560px, 100%);max-height:calc(100vh - 64px);overflow:auto;border-radius:24px;background:#FFFFFF;padding:48px 48px 40px;color:#2A2622;">
         <button type="button" aria-label="Fermer" onClick="{{ closeModal }}" style="position:absolute;top:16px;right:16px;width:44px;height:44px;border-radius:50%;border:0;background:#F5F1EC;display:grid;place-items:center;cursor:pointer;"><svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="#2A2622" stroke-width="1.8"><path d="M2 2l16 16M18 2L2 18"></path></svg></button>
         <sc-if value="{{ formStep }}" hint-placeholder-val="{{ true }}">
           <div style="display:flex;flex-direction:column;gap:6px;">
@@ -256,6 +273,7 @@ class Component extends DCLogic {
       src: g.src,
       isSprite: g.prod && !!p.sprite,
       tOp: g.prod && p.sprite ? 0 : 1,
+      cls: g.prod ? 'm-gprod' : '',
       inset: g.prod ? '80px' : '0px', w: g.prod ? 'calc(100% - 160px)' : '100%', h: g.prod ? 'calc(100% - 160px)' : '100%',
       tInset: g.prod ? '14px' : '0px', tW: g.prod ? 'calc(100% - 28px)' : '100%', tH: g.prod ? 'calc(100% - 28px)' : '100%',
       fit: g.prod ? 'contain' : 'cover', blend: g.prod ? 'multiply' : 'normal', zoom: g.prod ? p.zoom : 1,
@@ -284,7 +302,7 @@ class Component extends DCLogic {
       p.tech ? { title: 'Technologies', rows: p.tech.map((t) => ({ k: t, v: 'Technologie TOTO' })) } : null,
       { title: 'Livraison & installation', rows: [{ k: 'Livraison', v: 'Partout au Maroc, sur rendez-vous' }, { k: 'Installation', v: 'Pose suivie par nos techniciens' }, { k: 'Garantie', v: 'Garantie constructeur' }] }
     ].filter(Boolean);
-    const panels = panelData.map((d, i) => ({ title: d.title, rowsList: d.rows, rows: i === open ? '1fr' : '0fr', sign: i === open ? '−' : '+', toggle: () => this.setState({ open: open === i ? -1 : i }) }));
+    const panels = panelData.map((d, i) => ({ title: d.title, rowsList: d.rows, isOpen: i === 0, rows: i === open ? '1fr' : '0fr', sign: i === open ? '−' : '+', toggle: () => this.setState({ open: open === i ? -1 : i }) }));
     const pool = M.all();
     const seenM = new Set([p.model]);
     const related = [];
@@ -293,6 +311,7 @@ class Component extends DCLogic {
     const desc = (p.desc || '').replace(/\r/g, '').replace(/ \| /g, '\n');
     return {
       p, mKey, gallery, finishes, panels, related, qty, finishName,
+      hasProduct: !!p.id,
       title: p.model || p.name,
       desc,
       hasUrl: !!p.url,
