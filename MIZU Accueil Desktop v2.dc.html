@@ -17,6 +17,8 @@ a{color:inherit;text-decoration:none;}
 a:hover{color:#8C7B6B;}
 input::placeholder{color:#8C7B6B;}
 </style>
+<script>window.MIZU_LITE = 1;</script>
+<script src="mizu-data.js"></script>
 <script src="mizu-i18n.js"></script>
 </helmet>
 
@@ -409,6 +411,8 @@ class Component extends DCLogic {
       if (s !== this.state.scrolled) this.setState({ scrolled: s });
     };
     window.addEventListener('scroll', this.onScroll, { passive: true });
+    this.onReady = () => this.forceUpdate();
+    window.addEventListener('mizu-ready', this.onReady);
     this.onLang = () => this.setState({ lang: window.MIZU_LANG ? window.MIZU_LANG.get() : 'fr' });
     window.addEventListener('mizu-lang', this.onLang);
     this.onLang();
@@ -527,7 +531,9 @@ class Component extends DCLogic {
       { id: 'bec', brand: 'JEE-O', name: 'Bec mural', cat: 'Inox brossé', ref: '300-1500', img: 'img/jeeo/300-1500.jpg', zoom: 2.2 },
       { id: 'bon', brand: 'JEE-O', name: 'Bonde de vasque', cat: 'Inox brossé', ref: '001-0010', img: 'img/jeeo/001-0010.jpg', zoom: 2.4 }
     ];
-    const products = brand === 'Tout' ? all.slice(0, 8) : all.filter((p) => p.brand === brand);
+    // Nouveautés : Odoo (sort=-updated_at, 8 pièces) ; liste locale ci-dessus si Odoo n'est pas disponible.
+    const live = window.MIZU && window.MIZU.newest ? window.MIZU.newest(brand).map((p) => ({ id: p.qid || p.id, brand: p.brand, name: p.name, cat: p.onRequest ? p.cat + ' · Sur demande' : p.cat, ref: p.ref, img: p.img, zoom: p.zoom })) : [];
+    const products = live.length ? live : (brand === 'Tout' ? all.slice(0, 8) : all.filter((p) => p.brand === brand));
     const filters = ['Tout', 'TOTO', 'BAGNODESIGN', 'JEE-O'].map((label) => ({
       label,
       bg: label === brand ? '#2A2622' : '#FFFFFF',

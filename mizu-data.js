@@ -46,7 +46,7 @@
   // Produits ajoutés depuis /admin (table Supabase « products »), chargés via /api/products.
   let extra = [];
   const fromAdmin = (x) => ({ id: x.ref, qid: encodeURIComponent(x.ref), brand: x.brand, name: x.name + (x.finish ? ' - ' + x.finish : ''), model: x.name, finish: x.finish || '', desc: x.description || '', cat: x.category, url: x.product_url || '', img: x.image_url || ('img/logos/' + x.brand.toLowerCase().replace('-', '') + '-black.svg'), ref: x.ref, zoom: x.image_url ? 1 : 0.4, noimg: !x.image_url, sprite: null, hasSprite: false, noSprite: true, finishes: [], finishNote: '', kw: '', ext: true });
-  const all = () => {
+  const baseAll = () => {
     const C = window.MIZU_CATALOG;
     if (!C) return extra.length ? products.concat(extra.map(fromAdmin)) : products;
     if (cache) return cache;
@@ -72,7 +72,92 @@
     cache.sort((a, b) => (a.noimg ? 1 : 0) - (b.noimg ? 1 : 0));
     return cache;
   };
-  const byId = (id) => products.find((p) => p.id === id) || all().find((p) => p.id === id);
+  // ---------- Catalogue Odoo (lecture seule, via /api/catalog/*) ----------
+  // Fusionné avec le catalogue local par référence ; le catalogue local reste le secours (API absente, en erreur ou vide).
+  // Les accesseurs restent synchrones : ils renvoient tout de suite le catalogue local, puis 'mizu-ready' est relancé quand Odoo répond.
+  const odoo = { status: 'idle', items: [], pre: [], newest: [], roots: {} }; // status : idle | loading | ok | off (non configuré ou vide) | error
+  let mver = 0, mc = null, loadP = null;
+  const refKey = (r) => String(r || '').trim().toLowerCase();
+  const KNOWN = ['TOTO', 'BAGNODESIGN', 'JEE-O', 'CARIMALI'];
+  const alias = (window.MIZU_TR_ALIAS = window.MIZU_TR_ALIAS || {}); // texte Odoo -> texte local : garde les traductions EN existantes
+  const fromOdoo = (o, local) => {
+    const finish = o.finish || (local && local.finish) || '';
+    const name = o.name || (local && local.name) || o.reference || ('Article ' + o.id);
+    let model = name;
+    if (o.finish && name.toLowerCase().endsWith((' - ' + o.finish).toLowerCase())) model = name.slice(0, name.length - o.finish.length - 3);
+    const u = o.image_urls || {};
+    const img = u.md || u.sm || u.lg || '';
+    const brand = (local && local.brand) || odoo.roots[o.brand] || o.brand || '';
+    const fb = KNOWN.indexOf(brand) >= 0 ? 'img/logos/' + brand.toLowerCase().replace('-', '') + '-black.svg' : 'img/logos/mizu-black.png';
+    const ref = o.reference || ('odoo-' + o.id);
+    const od = { name, model, finish, onRequest: !o.in_stock, inStock: !!o.in_stock, odoo: true, updated: o.updated_at || '' };
+    if (local) {
+      if (local.name && local.name !== name) alias[name] = local.name;
+      if (o.description_sale) { if (local.desc && local.desc !== o.description_sale) alias[o.description_sale] = local.desc; od.desc = o.description_sale; }
+      if (img) Object.assign(od, { img, imgLg: u.lg || img, zoom: 1, noimg: false, sprite: null, hasSprite: false, noSprite: true });
+      return Object.assign({}, local, od);
+    }
+    return Object.assign({ id: ref, qid: encodeURIComponent(ref), brand, cat: o.category || 'Autres', desc: o.description_sale || '', url: '', ref, finishes: [], finishNote: '', kw: '', ext: true, sprite: null, hasSprite: false, noSprite: true },
+      od, { img: img || fb, imgLg: u.lg || img || fb, zoom: img ? 1 : 0.4, noimg: !img });
+  };
+  const odooList = () => { const seen = new Set(); return odoo.pre.concat(odoo.items).filter((o) => !seen.has(o.id) && seen.add(o.id)); };
+  const all = () => {
+    const b = baseAll(), ol = odooList();
+    if (!ol.length) return b;
+    if (mc && mc.b === b && mc.v === mver) return mc.list;
+    const idx = new Map();
+    b.forEach((p, i) => { const k = refKey(p.ref); if (k && !idx.has(k)) idx.set(k, i); });
+    const out = b.slice(), add = [];
+    ol.forEach((o) => { const i = o.reference ? idx.get(refKey(o.reference)) : undefined; if (i !== undefined) out[i] = fromOdoo(o, b[i]); else add.push(fromOdoo(o)); });
+    const list = out.concat(add);
+    list.sort((a, c) => (a.noimg ? 1 : 0) - (c.noimg ? 1 : 0));
+    mc = { b, v: mver, list };
+    return list;
+  };
+  // Nouveautés : Odoo trié par date de modification décroissante (sort=-updated_at&limit=8), [] si Odoo n'est pas disponible.
+  const newest = (brand) => {
+    const src = odoo.items.length ? odooList() : odoo.newest;
+    if (!src.length) return [];
+    const b = baseAll();
+    return src.slice().sort((a, c) => String(c.updated_at).localeCompare(String(a.updated_at)))
+      .map((o) => fromOdoo(o, o.reference ? b.find((p) => refKey(p.ref) === refKey(o.reference)) : undefined)).filter((p) => p && (!brand || brand === 'Tout' || p.brand === brand)).slice(0, 8);
+  };
+  const api = (p) => fetch('/api/catalog/' + p).then((r) => {
+    if (r.status === 503) { const e = new Error('off'); e.off = true; throw e; }
+    if (!r.ok) throw new Error('http ' + r.status);
+    return r.json();
+  });
+  const bump = () => { mver++; window.dispatchEvent(new Event('mizu-ready')); };
+  const flat = (nodes, root, out) => (nodes || []).forEach((n) => { out[n.name] = root || n.name; flat(n.children, root || n.name, out); });
+  const loadOdoo = () => loadP || (loadP = (async () => {
+    odoo.status = 'loading';
+    try {
+      const lite = !!window.MIZU_LITE;
+      const [b, first, nw] = await Promise.all([api('brands').catch(() => ({ items: [] })), lite ? { items: [] } : api('products?limit=200&sort=name'), api('products?limit=8&sort=-updated_at').catch(() => ({ items: [] }))]);
+      flat(b.items, null, odoo.roots);
+      odoo.newest = nw.items || [];
+      odoo.items = first.items || [];
+      odoo.status = (odoo.items.length || odoo.newest.length) ? 'ok' : 'off';
+      bump();
+      if (window.MIZU_LITE) return; // page d'accueil : seules les nouveautés sont nécessaires
+      const pages = [];
+      for (let off = 200; off < Math.min(first.count || 0, 4000); off += 200) pages.push(api('products?limit=200&sort=name&offset=' + off).catch(() => ({ items: [] })));
+      if (pages.length) { (await Promise.all(pages)).forEach((r) => { odoo.items = odoo.items.concat(r.items || []); }); bump(); }
+    } catch (e) {
+      odoo.status = e && e.off ? 'off' : 'error';
+      bump();
+    }
+  })());
+  // Lien direct vers une pièce Odoo absente du catalogue local : recherche ciblée par référence, plus rapide que le chargement complet.
+  const wanted = (() => { try { return new URLSearchParams(location.search).get('id'); } catch (e) { return null; } })();
+  if (wanted && !/^odoo-\d+$/.test(wanted) && !baseAll().some((p) => p.id === wanted)) {
+    api('products?limit=5&q=' + encodeURIComponent(wanted)).then((r) => { odoo.pre = (r.items || []).filter((o) => refKey(o.reference) === refKey(wanted)); if (odoo.pre.length) bump(); }).catch(() => {});
+  }
+  // Les 12 pièces de démonstration ne sont pas dans all() : on applique la fusion Odoo ici aussi.
+  const withOdoo = (p) => { const k = refKey(p.ref), o = k ? odooList().find((x) => x.reference && refKey(x.reference) === k) : null; return o ? fromOdoo(o, p) : p; };
+  const byId = (id) => { const d = products.find((p) => p.id === id); return d ? withOdoo(d) : all().find((p) => p.id === id); };
+  // true tant qu'une pièce demandée par ?id= n'est pas retrouvée et que le catalogue Odoo est encore en chargement.
+  const pending = (id) => !!id && !byId(id) && (odoo.status === 'idle' || odoo.status === 'loading');
   const variants = (p) => all().filter((x) => x.ext && x.brand === p.brand && x.model === p.model);
   const param = (k) => { try { return new URLSearchParams(location.search).get(k); } catch (e) { return null; } };
   const DOC_TYPES = { INS: 'Notice d’installation', '3DC': 'Fichier CAO 3D', '2DC': 'Fichier CAO 2D', FT: 'Fiche technique', TDS: 'Fiche technique', SPEC: 'Fiche technique', CAT: 'Catalogue', CER: 'Certificat', WAR: 'Garantie' };
@@ -103,11 +188,12 @@
   };
   // Envoi vers le back-end (/api/<route>) ; rejette si le serveur répond une erreur.
   const send = (route, body) => fetch('/api/' + route, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then((r) => { if (!r.ok) throw new Error('http ' + r.status); return r.json(); });
-  window.MIZU = { products, maisons, getSel, setSel, sel, addSel, count, byId, param, all, variants, docsFor, send };
+  window.MIZU = { products, maisons, getSel, setSel, sel, addSel, count, byId, param, all, variants, docsFor, send, newest, pending, catalogStatus: () => odoo.status, whenReady: () => loadP || Promise.resolve() };
   window.dispatchEvent(new Event('mizu-ready'));
+  loadOdoo();
   fetch('/api/products').then((x) => (x.ok ? x.json() : null)).then((d) => {
     if (!d || !Array.isArray(d.rows) || !d.rows.length) return;
-    extra = d.rows; cache = null;
+    extra = d.rows; cache = null; mver++;
     const en = {};
     extra.forEach((x) => { if (x.name_en) { en[x.name + (x.finish ? ' - ' + x.finish : '')] = x.name_en + (x.finish ? ' - ' + x.finish : ''); en[x.name] = x.name_en; } if (x.description && x.description_en) en[x.description] = x.description_en; });
     window.MIZU_I18N_EXTRA = Object.assign(window.MIZU_I18N_EXTRA || {}, en);

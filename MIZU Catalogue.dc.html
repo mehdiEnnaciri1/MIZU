@@ -68,6 +68,9 @@ a:hover{color:#8C7B6B;}
             </sc-for>
           </div>
         </div>
+        <sc-if value="{{ apiDown }}" hint-placeholder-val="{{ false }}">
+          <div style="margin:0 0 32px;padding:14px 20px;border-radius:12px;background:#F5F1EC;font-size:14px;color:#5A4E42;">Le catalogue en ligne est momentanément indisponible. Nous affichons la sélection enregistrée sur le site.</div>
+        </sc-if>
         <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:24px;row-gap:56px;">
           <sc-for list="{{ items }}" as="p" hint-placeholder-count="6">
             <dc-import name="MIZU-Carte" p="{{ p }}" height="380px" hint-size="100%,520px"></dc-import>
@@ -130,6 +133,7 @@ class Component extends DCLogic {
     const total = items.length;
     return {
       brands, cats, sorts,
+      apiDown: M.catalogStatus && M.catalogStatus() === 'error',
       items: items.slice(0, limit),
       hasMore: total > limit,
       moreLabel: 'Afficher plus (' + Math.min(total, limit) + ' / ' + total + ')',
