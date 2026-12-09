@@ -8,6 +8,7 @@
 <body>
 <x-dc>
 <helmet>
+<link rel="stylesheet" href="mizu-mobile.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Jost:wght@300;400;500;600&family=Noto+Sans+JP:wght@300;400&display=swap">
 <style>
 html,body{margin:0;padding:0;background:#FFFFFF;}
@@ -20,22 +21,22 @@ input::placeholder{color:#B5ACA2;}
 <script src="mizu-catalogue.js"></script>
 <script src="mizu-i18n.js"></script>
 </helmet>
-<div style="width:100%;min-width:1440px;background:#FFFFFF;color:#2A2622;font-family:Jost, sans-serif;-webkit-font-smoothing:antialiased;">
+<div class="m-root" style="width:100%;min-width:1440px;background:#FFFFFF;color:#2A2622;font-family:Jost, sans-serif;-webkit-font-smoothing:antialiased;">
   <dc-import name="MIZU-Header" variant="solid" hint-size="100%,76px"></dc-import>
 
-  <section data-screen-label="Recherche" style="position:relative;overflow:hidden;background:#F5F1EC;">
+  <section class="m-sband" data-screen-label="Recherche" style="position:relative;overflow:hidden;background:#F5F1EC;">
     <img src="img/amb/f1.jpg" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 55%;">
     <div style="position:absolute;inset:0;background:rgba(245,241,236,0.84);"></div>
-    <div style="position:relative;max-width:1000px;margin:0 auto;padding:96px 72px 72px;display:flex;flex-direction:column;align-items:center;gap:32px;">
+    <div class="m-sband-in" style="position:relative;max-width:1000px;margin:0 auto;padding:96px 72px 72px;display:flex;flex-direction:column;align-items:center;gap:32px;">
       <h1 style="margin:0;font-family:Jost, sans-serif;font-weight:500;font-size:40px;letter-spacing:0.02em;text-transform:uppercase;color:#0A0A0A;">Recherche</h1>
-      <div style="width:100%;display:flex;align-items:center;gap:20px;border-bottom:1.5px solid #2A2622;">
+      <div class="m-sbox" style="width:100%;display:flex;align-items:center;gap:20px;border-bottom:1.5px solid #2A2622;">
         <svg width="26" height="26" viewBox="0 0 22 22" fill="none" stroke="#2A2622" stroke-width="1.4"><circle cx="12.5" cy="9.5" r="7"></circle><path d="M7.5 14.5L1.5 20.5"></path></svg>
-        <input ref="{{ inputRef }}" type="search" value="{{ q }}" onChange="{{ setQ }}" placeholder="Pièce, maison, référence…" style="flex:1;min-width:0;height:84px;padding:0;border:0;outline:none;background:transparent;font-family:Jost, sans-serif;font-size:22px;font-weight:400;letter-spacing:0.04em;text-transform:uppercase;color:#2A2622;">
+        <input class="m-sinput" ref="{{ inputRef }}" type="search" value="{{ q }}" onChange="{{ setQ }}" placeholder="Pièce, maison, référence…" style="flex:1;min-width:0;height:84px;padding:0;border:0;outline:none;background:transparent;font-family:Jost, sans-serif;font-size:22px;font-weight:400;letter-spacing:0.04em;text-transform:uppercase;color:#2A2622;">
         <sc-if value="{{ hasQ }}" hint-placeholder-val="{{ false }}">
-          <button type="button" onClick="{{ clear }}" style="background:none;border:0;padding:8px;font-family:Jost, sans-serif;font-size:14px;color:#8C7B6B;text-decoration:underline;text-underline-offset:3px;cursor:pointer;">Effacer</button>
+          <button class="m-sclear" type="button" onClick="{{ clear }}" style="background:none;border:0;padding:8px;font-family:Jost, sans-serif;font-size:14px;color:#8C7B6B;text-decoration:underline;text-underline-offset:3px;cursor:pointer;">Effacer</button>
         </sc-if>
       </div>
-      <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center;">
+      <div class="m-sugg" style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center;">
         <span style="font-size:13px;font-weight:500;letter-spacing:0.2em;text-transform:uppercase;color:#8C7B6B;margin-right:6px;">Recherches fréquentes</span>
         <sc-for list="{{ suggestions }}" as="s" hint-placeholder-count="5">
           <button type="button" onClick="{{ s.go }}" style="min-height:40px;padding:8px 18px;border-radius:999px;border:1.5px solid #D9D1C7;background:#FFFFFF;font-family:Jost, sans-serif;font-size:14px;font-weight:500;color:#2A2622;cursor:pointer;" style-hover="border-color:#2A2622;">{{ s.label }}</button>
@@ -44,7 +45,7 @@ input::placeholder{color:#B5ACA2;}
     </div>
   </section>
 
-  <section data-screen-label="Résultats" style="padding:72px 0 160px;">
+  <section class="m-sres" data-screen-label="Résultats" style="padding:72px 0 160px;">
     <div style="max-width:1440px;margin:0 auto;padding:0 72px;">
       <sc-if value="{{ hasPages }}" hint-placeholder-val="{{ false }}">
         <div style="margin-bottom:64px;">
@@ -54,15 +55,16 @@ input::placeholder{color:#B5ACA2;}
           </sc-for>
         </div>
       </sc-if>
-      <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:16px;margin-bottom:40px;border-bottom:1px solid #2A2622;">
+      <div class="m-sres-head" style="display:flex;justify-content:space-between;align-items:center;padding-bottom:16px;margin-bottom:40px;border-bottom:1px solid #2A2622;">
         <span style="font-size:13px;font-weight:600;letter-spacing:0.16em;text-transform:uppercase;">{{ resultTitle }}</span>
         <span style="font-size:14px;color:#8C7B6B;">{{ resultCount }}</span>
       </div>
-      <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));column-gap:24px;row-gap:48px;">
+      <div class="m-cards" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));column-gap:24px;row-gap:48px;">
         <sc-for list="{{ results }}" as="p" hint-placeholder-count="4">
           <dc-import name="MIZU-Carte" p="{{ p }}" hint-size="100%,480px"></dc-import>
         </sc-for>
       </div>
+      <div class="m-only m-nofind"><span>Vous ne trouvez pas la pièce ?</span><span>Nos conseillers vous orientent vers la bonne référence.</span><a href="#whatsapp">Écrire sur WhatsApp</a></div>
       <sc-if value="{{ noResult }}" hint-placeholder-val="{{ false }}">
         <div style="display:flex;flex-direction:column;align-items:center;gap:16px;padding:72px 0;text-align:center;">
           <span style="font-size:18px;font-weight:500;">Aucun résultat pour « {{ q }} »</span>
@@ -84,7 +86,8 @@ class Component extends DCLogic {
     this.onReady = () => this.forceUpdate();
     window.addEventListener('mizu-ready', this.onReady);
     if (window.MIZU) this.forceUpdate();
-    setTimeout(() => this.inputRef.current && this.inputRef.current.focus(), 300);
+    // Pas de focus automatique sur mobile : il ouvrirait le clavier dès l'arrivée.
+    if (!(window.matchMedia && window.matchMedia('(max-width:899px)').matches)) setTimeout(() => this.inputRef.current && this.inputRef.current.focus(), 300);
   }
   componentWillUnmount() { window.removeEventListener('mizu-ready', this.onReady); }
   renderVals() {
