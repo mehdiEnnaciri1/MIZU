@@ -24,7 +24,7 @@ a:hover{color:#8C7B6B;}
   <dc-import name="MIZU-Header" variant="hero" hint-size="100%,0px"></dc-import>
 
   <section class="m-hero m-mhero" data-screen-label="Hero Maison" style="position:relative;height:100vh;min-height:720px;overflow:hidden;background:#2A2622;">
-    <img src="{{ m.hero }}" alt="{{ m.name }}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:{{ m.pos }};">
+    <picture style="display:contents"><source media="(max-width: 767px)" srcset="{{ heroMob }}"><img src="{{ heroSrc }}" width="2880" height="1800" alt="{{ heroAlt }}" loading="lazy" decoding="async" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:{{ m.pos }};"></picture>
     <div class="m-hero-shade" style="position:absolute;inset:0;background:linear-gradient(90deg, rgba(42,38,34,0.7) 0%, rgba(42,38,34,0.3) 55%, rgba(42,38,34,0.15) 100%);"></div>
     <div class="m-hero-pos" style="position:absolute;left:0;right:0;bottom:clamp(64px, 11vh, 120px);">
       <div class="m-hero-in" style="max-width:1440px;margin:0 auto;padding:0 72px;display:flex;justify-content:space-between;align-items:flex-end;color:#FFFFFF;">
@@ -80,7 +80,7 @@ a:hover{color:#8C7B6B;}
 
   <section class="m-amb" data-screen-label="Ambiances" style="display:grid;grid-template-columns:1fr 1fr;height:72vh;min-height:560px;">
     <sc-for list="{{ amb }}" as="a" hint-placeholder-count="2">
-      <div style="position:relative;overflow:hidden;background:#ECE7E0;"><img src="{{ a }}" alt="Ambiance {{ m.name }}" style="width:100%;height:100%;object-fit:cover;"></div>
+      <div style="position:relative;overflow:hidden;background:#ECE7E0;"><img src="{{ a.src }}" width="1440" height="1296" alt="{{ a.alt }}" loading="lazy" decoding="async" style="width:100%;height:100%;object-fit:cover;"></div>
     </sc-for>
   </section>
 
@@ -152,7 +152,22 @@ class Component extends DCLogic {
       select: () => this.setState({ cat: label })
     }));
     const logoSrc = m.logo || 'img/logos/' + m.key + '-white.svg'; // .png accepté (ex. CARIMALI) quand il n'y a pas de .svg
-    return { m, logoSrc, tabs, features, amb: m.amb, cats, items: (cat === 'Tout' ? all : all.filter((p) => p.cat === cat)).filter((p, i, arr) => arr.findIndex((x) => x.model === p.model) === i).slice(0, 8) };
+    // Bannières validées (img/bannieres/*.webp) : remplacent uniquement les chemins par défaut de mizu-data.js ; une image saisie via l'admin reste prioritaire.
+    const BN = {
+      toto: { f: 'toto', hero: ['img/web/m5.jpg', 'WC lavant TOTO NEOREST WX1 noir mat'], amb: [['img/amb/m1.jpg', 'Lavabo TOTO TA noir mat et robinet automatique'], ['img/amb/m2.jpg', 'Baignoire TOTO à flottaison']] },
+      bagnodesign: { f: 'bagnodesign', hero: ['img/web/f3.jpg', 'Salle de bains BAGNODESIGN : baignoire Java, WC Fonteyn et colonne Ginza'], amb: [['img/amb/f1.jpg', 'Baignoire BAGNODESIGN Tuscany en marbre Arabescato'], ['img/amb/f4.jpg', 'Vasque BAGNODESIGN Chamonix et mitigeur Fonteyn']] },
+      jeeo: { f: 'jee-o', hero: ['img/web/o2.jpg', "Douche d'extérieur JEE-O original"], amb: [['img/amb/o1.jpg', 'Baignoire JEE-O soho et remplisseur noir martelé'], ['img/amb/o4.jpg', 'Vasque JEE-O bloom et robinet mural SlimTec']] },
+      carimali: { f: 'carimali', hero: ['img/web/carimali-hero.jpg', 'Salle de bains CARIMALI design water_space : colonne de douche et vasque en verre soufflé'], amb: [['img/amb/carimali-1.jpg', 'Pomme de douche CARIMALI design water_space Stick'], ['img/amb/carimali-2.jpg', "Colonne de douche d'extérieur CARIMALI design water_space Cruna"]] }
+    };
+    const bn = BN[m.key];
+    const heroNew = !!bn && m.hero === bn.hero[0];
+    const heroSrc = heroNew ? 'img/bannieres/maison-' + bn.f + '_hero_2880x1800.webp' : m.hero;
+    const heroMob = heroNew ? 'img/bannieres/maison-' + bn.f + '_hero_mobile_750x1080.webp' : m.hero;
+    const heroAlt = heroNew ? bn.hero[1] : m.name;
+    const ambList = m.amb.map((s, i) => (bn && bn.amb[i] && s === bn.amb[i][0])
+      ? { src: 'img/bannieres/maison-' + bn.f + '_ambiance-' + (i + 1) + '_1440x1296.webp', alt: bn.amb[i][1] }
+      : { src: s, alt: 'Ambiance ' + m.name });
+    return { m, logoSrc, tabs, features, heroSrc, heroMob, heroAlt, amb: ambList, cats, items: (cat === 'Tout' ? all : all.filter((p) => p.cat === cat)).filter((p, i, arr) => arr.findIndex((x) => x.model === p.model) === i).slice(0, 8) };
   }
 }
 </script>

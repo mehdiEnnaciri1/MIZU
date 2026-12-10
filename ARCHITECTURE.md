@@ -55,3 +55,7 @@ Un seul fichier, `mizu-mobile.css`, chargé par un `<link>` dans le `<helmet>` d
 ## Lancer en local
 
 `file://` ne marche pas (fetch). Utiliser `npx serve .` puis ouvrir `http://localhost:3000/MIZU%20Accueil%20Desktop%20v2.dc.html`. Régénérer `mizu-docs.js` : `node tools/build-docs.js`.
+
+## Bannières (img/bannieres/)
+
+Bannières validées, converties en WebP par `node tools/convert-bannieres.js [dossier-source]` (sharp, qualité 78 ; les JPG restent hors dépôt). Un fichier par emplacement : les anciennes images (`img/web/*`, `img/amb/*`) ne sont plus référencées par ces emplacements mais restent en place (Catalogue, Produit). Les heroes utilisent `<picture>` (source mobile sous 767 px). Les images des maisons (hero + ambiances) sont remplacées dans `MIZU Maison.dc.html` seulement si `mizu-data.js` porte encore le chemin par défaut. Projets : les 7 cartes sont masquées par `SHOW_PROJECTS = false` (aucune image fournie).
