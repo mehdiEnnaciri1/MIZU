@@ -39,7 +39,7 @@ a:hover{color:#8C7B6B;}
           <div class="m-thumbs" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;">
             <sc-for list="{{ gallery }}" as="g" hint-placeholder-count="3">
               <button class="m-thumb" type="button" onClick="{{ g.select }}" style="position:relative;height:128px;padding:0;border-radius:14px;border:1.5px solid {{ g.line }};background:#F3F1EE;overflow:hidden;cursor:pointer;">
-                <img src="{{ g.src }}" alt="" style="position:absolute;inset:{{ g.tInset }};width:{{ g.tW }};height:{{ g.tH }};object-fit:{{ g.fit }};mix-blend-mode:{{ g.blend }};opacity:{{ g.tOp }};">
+                <img src="{{ g.src }}" alt="" loading="lazy" decoding="async" style="position:absolute;inset:{{ g.tInset }};width:{{ g.tW }};height:{{ g.tH }};object-fit:{{ g.fit }};mix-blend-mode:{{ g.blend }};opacity:{{ g.tOp }};">
                 <sc-if value="{{ g.isSprite }}" hint-placeholder-val="{{ false }}"><div style="position:absolute;top:50%;left:50%;height:calc(100% - 28px);aspect-ratio:1;transform:translate(-50%,-50%);background-image:url({{ p.sprite.url }});background-size:{{ p.sprite.size }};background-position:{{ p.sprite.pos }};mix-blend-mode:multiply;"></div></sc-if>
               </button>
             </sc-for>
