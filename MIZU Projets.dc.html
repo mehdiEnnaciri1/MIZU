@@ -34,7 +34,7 @@ a:hover{color:#8C7B6B;}
   <section class="m-projsec" data-screen-label="Liste projets" style="padding:120px 0 160px;">
     <div class="m-projin" style="max-width:1440px;margin:0 auto;padding:0 72px;">
       <div class="m-sechead" style="display:flex;flex-direction:column;align-items:center;gap:28px;margin-bottom:64px;text-align:center;">
-        <p style="margin:0;max-width:620px;font-size:17px;line-height:1.8;font-weight:300;color:#5A4E42;text-wrap:pretty;">Résidences, hôtels et villas : une sélection de salles de bain composées avec nos clients et leurs architectes, partout au Maroc.</p>
+        <sc-if value="{{ showProjects }}" hint-placeholder-val="{{ false }}"><p style="margin:0;max-width:620px;font-size:17px;line-height:1.8;font-weight:300;color:#5A4E42;text-wrap:pretty;">Résidences, hôtels et villas : une sélection de salles de bain composées avec nos clients et leurs architectes, partout au Maroc.</p></sc-if>
         <sc-if value="{{ showProjects }}" hint-placeholder-val="{{ false }}">
         <div class="m-chips" style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;">
           <sc-for list="{{ types }}" as="t" hint-placeholder-count="5">
