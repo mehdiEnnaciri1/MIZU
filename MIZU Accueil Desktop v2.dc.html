@@ -90,7 +90,7 @@ input::placeholder{color:#8C7B6B;}
   <!-- HERO -->
   <section class="m-hero" id="top" data-screen-label="Hero" style="position:relative;height:100vh;min-height:760px;overflow:hidden;background:#2A2622;">
     <sc-for list="{{ slides }}" as="s" hint-placeholder-count="1">
-      <img src="{{ s.src }}" alt="{{ s.alt }}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:{{ s.pos }};opacity:{{ s.op }};transition:opacity 900ms ease;">
+      <picture style="display:contents"><source media="(max-width: 767px)" srcset="{{ s.mob }}"><img src="{{ s.src }}" width="2880" height="1800" alt="{{ s.alt }}" loading="{{ s.loading }}" fetchpriority="{{ s.prio }}" decoding="async" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:{{ s.pos }};opacity:{{ s.op }};transition:opacity 900ms ease;"></picture>
     </sc-for>
     <div class="m-hero-shade" style="position:absolute;inset:0;background:linear-gradient(90deg, rgba(42,38,34,0.66) 0%, rgba(42,38,34,0.32) 50%, rgba(42,38,34,0.12) 100%);"></div>
     <div class="m-hero-pos" style="position:absolute;left:0;right:0;bottom:clamp(64px, 11vh, 120px);">
@@ -126,7 +126,7 @@ input::placeholder{color:#8C7B6B;}
       <div class="m-maisons" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;">
         <a data-reveal="1" href="MIZU%20Maison.dc.html?m=toto" style="display:flex;flex-direction:column;border-radius:20px;overflow:hidden;background:#F5F1EC;color:#2A2622;" style-hover="color:#2A2622;">
           <div class="m-maison-img" style="position:relative;height:500px;overflow:hidden;">
-            <img data-zoom="1" src="img/web/m5.jpg" alt="Salle de bain minérale, baignoire en îlot" style="width:100%;height:100%;object-fit:cover;object-position:center 60%;transition:transform 1400ms cubic-bezier(.2,.7,.2,1);">
+            <picture style="display:contents"><source media="(max-width: 767px)" srcset="img/bannieres/accueil_carte-toto_mobile_670x420.webp"><img data-zoom="1" src="img/bannieres/accueil_carte-toto_612x1000.webp" width="612" height="1000" alt="Lavabos TOTO TL et robinets automatiques" loading="lazy" decoding="async" style="width:100%;height:100%;object-fit:cover;object-position:center 60%;transition:transform 1400ms cubic-bezier(.2,.7,.2,1);"></picture>
             <span style="position:absolute;top:20px;left:20px;padding:8px 14px;border-radius:999px;background:#FFFFFF;font-size:12px;font-weight:500;letter-spacing:0.08em;">01 · Japon <span style="font-family:'Noto Sans JP', sans-serif;margin-left:4px;">日本</span></span>
           </div>
           <div class="m-maison-body" style="padding:32px 32px 36px;display:flex;flex-direction:column;gap:20px;flex:1;">
@@ -144,7 +144,7 @@ input::placeholder{color:#8C7B6B;}
 
         <a data-reveal="1" href="MIZU%20Maison.dc.html?m=bagnodesign" style="display:flex;flex-direction:column;border-radius:20px;overflow:hidden;background:#F5F1EC;color:#2A2622;" style-hover="color:#2A2622;">
           <div class="m-maison-img" style="position:relative;height:500px;overflow:hidden;">
-            <img data-zoom="1" src="img/web/f3.jpg" alt="Robinetterie laiton sur plan en marbre" style="width:100%;height:100%;object-fit:cover;object-position:40% center;transition:transform 1400ms cubic-bezier(.2,.7,.2,1);">
+            <picture style="display:contents"><source media="(max-width: 767px)" srcset="img/bannieres/accueil_carte-bagnodesign_mobile_670x420.webp"><img data-zoom="1" src="img/bannieres/accueil_carte-bagnodesign_612x1000.webp" width="612" height="1000" alt="Vasques BAGNODESIGN Bristol en verre et en marbre, lavabo sur colonne" loading="lazy" decoding="async" style="width:100%;height:100%;object-fit:cover;object-position:40% center;transition:transform 1400ms cubic-bezier(.2,.7,.2,1);"></picture>
             <span style="position:absolute;top:20px;left:20px;padding:8px 14px;border-radius:999px;background:#FFFFFF;font-size:12px;font-weight:500;letter-spacing:0.08em;">02 · Royaume-Uni</span>
           </div>
           <div class="m-maison-body" style="padding:32px 32px 36px;display:flex;flex-direction:column;gap:20px;flex:1;">
@@ -162,7 +162,7 @@ input::placeholder{color:#8C7B6B;}
 
         <a data-reveal="1" href="MIZU%20Maison.dc.html?m=jeeo" style="display:flex;flex-direction:column;border-radius:20px;overflow:hidden;background:#F5F1EC;color:#2A2622;" style-hover="color:#2A2622;">
           <div class="m-maison-img" style="position:relative;height:500px;overflow:hidden;">
-            <img data-zoom="1" src="img/web/o2.jpg" alt="Douche extérieure en acier dans un jardin" style="width:100%;height:100%;object-fit:cover;object-position:center 30%;transition:transform 1400ms cubic-bezier(.2,.7,.2,1);">
+            <picture style="display:contents"><source media="(max-width: 767px)" srcset="img/bannieres/accueil_carte-jee-o_mobile_670x420.webp"><img data-zoom="1" src="img/bannieres/accueil_carte-jee-o_612x1000.webp" width="612" height="1000" alt="Vasques JEE-O annelli, flow et bloom, robinet pure" loading="lazy" decoding="async" style="width:100%;height:100%;object-fit:cover;object-position:center 30%;transition:transform 1400ms cubic-bezier(.2,.7,.2,1);"></picture>
             <span style="position:absolute;top:20px;left:20px;padding:8px 14px;border-radius:999px;background:#FFFFFF;font-size:12px;font-weight:500;letter-spacing:0.08em;">03 · Pays-Bas</span>
           </div>
           <div class="m-maison-body" style="padding:32px 32px 36px;display:flex;flex-direction:column;gap:20px;flex:1;">
@@ -180,7 +180,7 @@ input::placeholder{color:#8C7B6B;}
 
         <a data-reveal="1" href="MIZU%20Maison.dc.html?m=carimali" style="display:flex;flex-direction:column;border-radius:20px;overflow:hidden;background:#F5F1EC;color:#2A2622;" style-hover="color:#2A2622;">
           <div class="m-maison-img" style="position:relative;height:500px;overflow:hidden;">
-            <img data-zoom="1" src="img/amb/carimali-1.jpg" alt="Pomme de douche CARIMALI" style="width:100%;height:100%;object-fit:cover;object-position:center center;transition:transform 1400ms cubic-bezier(.2,.7,.2,1);">
+            <picture style="display:contents"><source media="(max-width: 767px)" srcset="img/bannieres/accueil_carte-carimali_mobile_670x420.webp"><img data-zoom="1" src="img/bannieres/accueil_carte-carimali_612x1000.webp" width="612" height="1000" alt="Colonne de douche CARIMALI design water_space Stick et mitigeur" loading="lazy" decoding="async" style="width:100%;height:100%;object-fit:cover;object-position:center center;transition:transform 1400ms cubic-bezier(.2,.7,.2,1);"></picture>
             <span style="position:absolute;top:20px;left:20px;padding:8px 14px;border-radius:999px;background:#FFFFFF;font-size:12px;font-weight:500;letter-spacing:0.08em;">04 · Italie</span>
           </div>
           <div class="m-maison-body" style="padding:32px 32px 36px;display:flex;flex-direction:column;gap:20px;flex:1;">
@@ -201,7 +201,7 @@ input::placeholder{color:#8C7B6B;}
 
   <!-- TECHNOLOGIE TOTO -->
   <section class="m-tech" id="technologie" data-screen-label="Technologie TOTO" style="position:relative;overflow:hidden;background:#2A2622;height:100vh;min-height:720px;padding:96px 0 48px;box-sizing:border-box;display:flex;align-items:center;">
-    <img src="img/web/m5.jpg" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 60%;">
+    <picture style="display:contents"><source media="(max-width: 767px)" srcset="img/bannieres/accueil_bande-technologie_mobile_750x1334.webp"><img src="img/bannieres/accueil_bande-technologie_2880x1800.webp" width="2880" height="1800" alt="WC lavant TOTO WASHLET RW" loading="lazy" decoding="async" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 60%;"></picture>
     <div style="position:absolute;inset:0;background:linear-gradient(90deg, rgba(20,18,16,0.78) 0%, rgba(20,18,16,0.55) 55%, rgba(20,18,16,0.35) 100%);"></div>
     <div class="m-tech-grid" style="position:relative;width:100%;max-width:1440px;margin:0 auto;padding:0 72px;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:24px;align-items:center;">
       <div class="m-tech-l" data-reveal="1" style="grid-column:1 / span 5;">
@@ -489,9 +489,9 @@ class Component extends DCLogic {
     const glass = (this.props.headerMode ?? 'transparent') === 'verre' || scrolled;
 
     const slideData = [
-      { src: 'img/web/u2.jpg', alt: 'Vasque noire sur mur en pierre', pos: 'center 62%' },
-      { src: 'img/web/f2.jpg', alt: 'Vasque en bronze et eau courante', pos: 'center 55%' },
-      { src: 'img/web/m4.jpg', alt: 'Baignoire noire face au jardin', pos: 'center 72%' }
+      { src: 'img/bannieres/accueil_hero-1_2880x1800.webp', mob: 'img/bannieres/accueil_hero-1_mobile_750x1320.webp', alt: 'Salle de bains TOTO : baignoire ZERO DIMENSION, WC NEOREST WX1 et lavabo TL', pos: 'center 62%', loading: 'eager', prio: 'high' },
+      { src: 'img/bannieres/accueil_hero-2_2880x1800.webp', mob: 'img/bannieres/accueil_hero-2_mobile_750x1320.webp', alt: 'Vasques à poser BAGNODESIGN Fonteyn et Bristol', pos: 'center 55%', loading: 'lazy', prio: 'auto' },
+      { src: 'img/bannieres/accueil_hero-3_2880x1800.webp', mob: 'img/bannieres/accueil_hero-3_mobile_750x1320.webp', alt: 'Salle de bains JEE-O : baignoire bloom, douche original et vasque rio', pos: 'center 72%', loading: 'lazy', prio: 'auto' }
     ];
     const slides = slideData.map((s, i) => ({
       ...s,

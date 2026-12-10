@@ -42,7 +42,7 @@
     'Une question sur cette pièce ?': 'A question about this piece?', 'Vous aimerez aussi': 'You may also like',
     'Résidences, hôtels et villas : une sélection de salles de bain composées avec nos clients et leurs architectes, partout au Maroc.': 'Residences, hotels and villas: a selection of bathrooms designed with our clients and their architects across Morocco.',
     'Architectes, promoteurs, hôteliers': 'Architects, developers, hoteliers', 'Nous vous accompagnons du chiffrage sur plan jusqu’au suivi de chantier.': 'We support you from quoting on plans through to site supervision.',
-    'Parler de votre projet →': 'Discuss your project →', 'Maisons': 'Brands', 'Année': 'Year', 'Prestation': 'Service', 'Un projet similaire ? →': 'A similar project? →', 'Effacer': 'Clear',
+    'Parler de votre projet →': 'Discuss your project →', 'Nos réalisations seront présentées ici prochainement.': 'Our projects will be showcased here soon.', 'Maisons': 'Brands', 'Année': 'Year', 'Prestation': 'Service', 'Un projet similaire ? →': 'A similar project? →', 'Effacer': 'Clear',
     'Recherches fréquentes': 'Popular searches', 'Pages': 'Pages', 'Aucun résultat pour «': 'No results for “', '»': '”',
     'Essayez une maison, une catégorie ou une référence. Nos conseillers peuvent aussi vous orienter.': 'Try a brand, a category or a reference. Our advisors can also help.',
     'Pièce, maison, référence…': 'Piece, brand, reference…', 'Ma sélection': 'My selection', 'Rassemblez vos pièces, nous vous adressons un devis détaillé sous 48 h.': 'Gather your pieces and we will send you a detailed quote within 48 h.',

@@ -325,7 +325,7 @@
   body:has(.m-chero) .m-hlogo img:first-child{opacity:0 !important}
   body:has(.m-chero) .m-hlogo img:nth-child(2){opacity:1 !important}
   .m-chero{height:auto !important;min-height:0 !important;background:#F5F1EC !important;padding-top:64px}
-  .m-chero > img,.m-chero > div:nth-child(2){display:none}
+  .m-chero > picture,.m-chero > div:nth-child(2){display:none}
   .m-chero-in{position:static !important;height:auto !important;padding:36px 20px 32px;gap:14px !important;color:var(--m-black) !important}
   .m-chero-in a{color:var(--m-taupe) !important}
   .m-chero-in h1{color:var(--m-black) !important;font-size:28px !important;line-height:1.2 !important}
