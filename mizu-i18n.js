@@ -52,6 +52,10 @@
     'Votre sélection reste modifiable à tout moment.': 'Your selection can be changed at any time.', 'Demande de devis': 'Quote request', 'Votre activité': 'Your profession',
     'Échéance des travaux': 'Project timeline', 'Je souhaite aussi une consultation au showroom': 'I would also like a showroom consultation', 'Envoyer ma demande →': 'Send my request →',
     'Vos données servent uniquement à établir votre devis.': 'Your data is used only to prepare your quote.', 'Demande envoyée': 'Request sent', 'transmises. Vous recevez votre devis sous 48 h.': 'sent. You will receive your quote within 48 h.',
+    // Formulaire de devis : messages d'erreur (contrôle local et réponses du serveur)
+    'Champ obligatoire.': 'Required field.', 'Adresse e-mail invalide.': 'Invalid e-mail address.', 'Valeur invalide.': 'Invalid value.',
+    'Merci de corriger les champs signalés.': 'Please correct the highlighted fields.', 'Trop de demandes envoyées. Merci de réessayer plus tard.': 'Too many requests sent. Please try again later.',
+    'Envoi impossible pour le moment. Merci de réessayer.': 'Unable to send right now. Please try again.', 'Envoi…': 'Sending…',
     'Continuer la visite': 'Continue browsing', 'Société': 'Company', 'Ville du projet': 'Project city', 'Précisions sur votre projet': 'Details about your project',
     'Showroom & rendez-vous': 'Showroom & appointments', 'Adresse': 'Address', 'Itinéraire': 'Directions', 'Sur rendez-vous': 'By appointment', 'Un conseiller vous reçoit seul,': 'An advisor welcomes you privately,',
     'pour le temps nécessaire.': 'for as long as you need.', 'Une question avant votre visite ?': 'A question before your visit?', 'Sur votre chantier': 'On your site',

@@ -1,4 +1,4 @@
-// Serveur local : fichiers statiques + fonctions /api/catalog/* (lit .env.local). Usage : node tools/dev-server.js [port]
+// Serveur local : fichiers statiques + fonctions /api/catalog/* et /api/quotes (lit .env.local). Usage : node tools/dev-server.js [port]
 // Les autres routes /api (Supabase) répondent 404 en local : le site les ignore.
 const fs = require('fs'), path = require('path'), http = require('http');
 const root = path.resolve(__dirname, '..');
@@ -21,8 +21,11 @@ http.createServer((req, res) => {
     req.query = Object.fromEntries(u.searchParams);
     // /api/catalog/<type> est servi par api/catalog.js (comme la réécriture de vercel.json)
     const f = /^\/api\/catalog\/(products|categories|brands|finishes)$/.test(p) ? path.join(root, 'api', 'catalog.js') : path.join(root, p + '.js');
-    if (!f.startsWith(path.join(root, 'api')) || path.basename(f).startsWith('_') || !fs.existsSync(f) || !p.startsWith('/api/catalog')) { res.statusCode = 404; return res.end('{}'); }
-    return Promise.resolve(require(f)(req, res)).catch(() => { res.statusCode = 500; res.end('{}'); });
+    if (!f.startsWith(path.join(root, 'api')) || path.basename(f).startsWith('_') || !fs.existsSync(f) || !(p.startsWith('/api/catalog') || p === '/api/quotes')) { res.statusCode = 404; return res.end('{}'); }
+    const run = () => Promise.resolve(require(f)(req, res)).catch(() => { res.statusCode = 500; res.end('{}'); });
+    if (req.method !== 'POST') return run();
+    let raw = ''; req.on('data', (c) => { raw += c; if (raw.length > 1e6) req.destroy(); });
+    return req.on('end', () => { try { req.body = raw ? JSON.parse(raw) : {}; } catch (e) { req.body = {}; } run(); });
   }
   if (p === '/') p = '/MIZU Accueil Desktop v2.dc.html';
   const f = path.join(root, p);
