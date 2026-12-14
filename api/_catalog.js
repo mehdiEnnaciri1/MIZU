@@ -38,7 +38,7 @@ const relay = (resource, allowed) => async (req, res) => {
     if (!RULES[k](String(v))) return fail(res, 400, 'invalid_param');
     qs.set(k, String(v));
   }
-  const url = BASE() + '/api/catalog/v1/' + resource + (qs.toString() ? '?' + qs : '');
+  const url = BASE() + '/api/v1/' + resource + (qs.toString() ? '?' + qs : '');
 
   const hit = mem.get(url);
   if (hit && Date.now() - hit.t < TTL) {

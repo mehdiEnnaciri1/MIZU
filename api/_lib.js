@@ -25,4 +25,16 @@ const route = (table, build) => async (req, res) => {
   catch (e) { console.error(e.message); return res.status(500).json({ ok: false }); }
 };
 
-module.exports = { clean, okEmail, route };
+// Appel REST Supabase générique (clé de service lue dans l'environnement, jamais journalisée).
+async function sb(method, path, body, headers) {
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const url = process.env.SUPABASE_URL;
+  if (!key || !url) throw new Error('Supabase non configuré');
+  return fetch(url + '/rest/v1/' + path, {
+    method,
+    headers: Object.assign({ apikey: key, Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' }, headers || {}),
+    body: body === undefined ? undefined : JSON.stringify(body)
+  });
+}
+
+module.exports = { clean, okEmail, route, sb };

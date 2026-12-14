@@ -59,3 +59,12 @@ Un seul fichier, `mizu-mobile.css`, chargé par un `<link>` dans le `<helmet>` d
 ## Bannières (img/bannieres/)
 
 Bannières validées, converties en WebP par `node tools/convert-bannieres.js [dossier-source]` (sharp, qualité 78 ; les JPG restent hors dépôt). Un fichier par emplacement : les anciennes images (`img/web/*`, `img/amb/*`) ne sont plus référencées par ces emplacements mais restent en place (Catalogue, Produit). Les heroes utilisent `<picture>` (source mobile sous 767 px). Les images des maisons (hero + ambiances) sont remplacées dans `MIZU Maison.dc.html` seulement si `mizu-data.js` porte encore le chemin par défaut. Projets : les 7 cartes sont masquées par `SHOW_PROJECTS = false` (aucune image fournie).
+
+## API Odoo (/api/v1) et demandes de devis
+- Catalogue : `api/_catalog.js` relaie `ODOO_API_URL` + `/api/v1/<ressource>` avec `CATALOG_API_KEY` (Vercel). Nos routes publiques `/api/catalog/*` et la réécriture de `vercel.json` sont inchangées.
+- Devis : `api/quotes.js` (+ helper `api/_odoo_quote.js`, pas de nouvelle fonction). `GET /api/quotes?lang=fr_FR` renvoie les activités (lues dans `/quote-request-options`, cache 60 s ; liste vide si Odoo est indisponible : le champ est masqué). `POST` : piège `website`, délai minimum 4 s, limites (IP hachée 5/h et 20/j, e-mail 3/h et 6/j), validation, sauvegarde Supabase, puis `POST /quote-requests` côté serveur.
+- Statuts `quotes.odoo_status` : `pending`, `sent` (`odoo_id` = opportunité), `to_resend` (Odoo en 5xx/401/403/réseau, ou interrupteur éteint), `rejected` (400), `legacy` (devis antérieurs, jamais renvoyés). SQL : `tools/sql/quotes-odoo.sql`. Pas de renvoi automatique.
+- Interrupteur `ODOO_QUOTES_ENABLED` : tant qu'il ne vaut pas `true`, aucun appel vers Odoo (ni options, ni id d'article, ni devis) ; les demandes sont gardées en `to_resend`.
+- Id d'article Odoo : retrouvé côté serveur par référence exacte (`/products?q=`, équivalences BIDS15/B552E, DSS19, PDM37, PPP44, PS11) pour les seuls articles marqués `odoo` ; les autres vont dans `description`.
+- Variables : `QUOTE_IP_SALT` (sel du hachage IP), `TURNSTILE_SECRET` (facultative : active la vérification côté serveur, le formulaire n'envoie pas encore de jeton).
+- Tests sans réseau externe : `node tools/test-quotes.js` (faux serveur `tools/fake-odoo.js`).
