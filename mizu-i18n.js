@@ -3,7 +3,7 @@
     'Maisons': 'Brands', 'Technologie TOTO': 'TOTO Technology', 'Catalogue': 'Catalogue', 'Nouveautés': 'New arrivals', 'Projets': 'Projects',
     'Consultation privée': 'Private consultation', 'Recherche': 'Search', 'Showroom : 35, rue 1, Bd de la Mecque, Casablanca': 'Showroom: 35, rue 1, Bd de la Mecque, Casablanca',
     'Sur rendez-vous uniquement': 'By appointment only', 'Écrire sur WhatsApp': 'Message us on WhatsApp', 'L’art de composer': 'The art of composing', 'l’invisible': 'the invisible',
-    'Nous composons des expériences de bien-être autour de quatre maisons d’exception : TOTO, BAGNODESIGN, JEE-O et CARIMALI.': 'We compose wellness experiences around four exceptional brands: TOTO, BAGNODESIGN, JEE-O and CARIMALI.',
+    'Nous composons des expériences de bien-être autour de quatre maisons d’exception : TOTO, BAGNODESIGN, JEE-O et CARIMALI design water_space.': 'We compose wellness experiences around four exceptional brands: TOTO, BAGNODESIGN, JEE-O and CARIMALI design water_space.',
     'Réservez votre consultation privée': 'Book your private consultation', 'Réservez votre consultation privée →': 'Book your private consultation →', 'Découvrir les maisons': 'Discover the brands',
     'Nos maisons': 'Our brands', 'Trois maisons d’exception, de la céramique à la douche extérieure.': 'Three exceptional brands, from ceramics to outdoor showers.',
     // CARIMALI (TODO(texte) : à faire valider)
@@ -30,7 +30,7 @@
     'Confidentialité': 'Privacy', 'Recevez le Lookbook 2026 et nos nouvelles sélections.': 'Receive the 2026 Lookbook and our latest selections.', 'Suivez-nous': 'Follow us',
     'MIZU MAROC 2026 | Conception et Réalisation': 'MIZU MAROC 2026 | Design and development', 'Politique de confidentialité': 'Privacy policy', 'Votre adresse e-mail': 'Your email address',
     'Accueil': 'Home', '/ Catalogue': '/ Catalogue', '/ Contact': '/ Contact', '/ Ma sélection': '/ My selection', '› Projets': '› Projects', '› Showroom': '› Showroom',
-    'Les pièces TOTO, BAGNODESIGN, JEE-O et CARIMALI présentées au showroom MIZU de Casablanca.': 'TOTO, BAGNODESIGN, JEE-O and CARIMALI pieces on display at the MIZU showroom in Casablanca.',
+    'Les pièces TOTO, BAGNODESIGN, JEE-O et CARIMALI design water_space présentées au showroom MIZU de Casablanca.': 'TOTO, BAGNODESIGN, JEE-O and CARIMALI design water_space pieces on display at the MIZU showroom in Casablanca.',
     'Maison': 'Brand', 'Catégorie': 'Category', 'Effacer les filtres': 'Clear filters', 'Un projet complet ?': 'A complete project?',
     'Architectes, promoteurs, hôtels : nous préparons un devis sur plan.': 'Architects, developers, hotels: we prepare quotes from plans.', 'Nous contacter →': 'Contact us →', 'Trier': 'Sort',
     'Aucune pièce ne correspond à ces filtres.': 'No pieces match these filters.', 'Parlons de votre projet': 'Let’s talk about your project', 'Réponse sous 24 h': 'Reply within 24 h',
@@ -52,6 +52,9 @@
     'Votre sélection reste modifiable à tout moment.': 'Your selection can be changed at any time.', 'Demande de devis': 'Quote request', 'Votre activité': 'Your profession',
     'Échéance des travaux': 'Project timeline', 'Je souhaite aussi une consultation au showroom': 'I would also like a showroom consultation', 'Envoyer ma demande →': 'Send my request →',
     'Vos données servent uniquement à établir votre devis.': 'Your data is used only to prepare your quote.', 'Demande envoyée': 'Request sent', 'transmises. Vous recevez votre devis sous 48 h.': 'sent. You will receive your quote within 48 h.',
+    // Vidéos TOTO
+    'A propos de la technologie TOTO': 'About TOTO technology', 'Découvrir plus': 'Discover more', 'La technologie TOTO en vidéo': 'TOTO technology in video',
+    'Recevez votre devis en quelques clics': 'Get your quote in a few clicks', 'Demandez votre devis': 'Request your quote',
     // Formulaire de devis : messages d'erreur (contrôle local et réponses du serveur)
     'Champ obligatoire.': 'Required field.', 'Adresse e-mail invalide.': 'Invalid e-mail address.', 'Valeur invalide.': 'Invalid value.',
     'Merci de corriger les champs signalés.': 'Please correct the highlighted fields.', 'Trop de demandes envoyées. Merci de réessayer plus tard.': 'Too many requests sent. Please try again later.',

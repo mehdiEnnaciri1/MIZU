@@ -163,7 +163,7 @@ class Component extends DCLogic {
     const days = list.map((d, i) => ({ wd: wd[d.getDay()], n: d.getDate(), mo: mo[d.getMonth()], on: i === day, line: i === day ? '#2A2622' : '#E4DED6', bg: i === day ? '#2A2622' : '#FFFFFF', ink: i === day ? '#FFFFFF' : '#2A2622', select: () => this.setState({ day: i }) }));
     const slotsD = ['10:00', '11:30', '14:00', '15:30', '17:00', '18:30'];
     const slots = slotsD.map((label, i) => ({ label, line: i === slot ? '#2A2622' : '#E4DED6', bg: i === slot ? '#2A2622' : '#FFFFFF', ink: i === slot ? '#FFFFFF' : '#2A2622', select: () => this.setState({ slot: i }) }));
-    const bl = ['TOTO', 'BAGNODESIGN', 'JEE-O'].map((label) => {
+    const bl = ['TOTO', 'BAGNODESIGN', 'JEE-O', 'CARIMALI'].map((label) => {
       const on = brands.includes(label);
       return { label, line: on ? '#2A2622' : '#E4DED6', bg: on ? '#2A2622' : '#FFFFFF', ink: on ? '#FFFFFF' : '#2A2622', toggle: () => this.setState({ brands: on ? brands.filter((b) => b !== label) : [...brands, label] }) };
     });

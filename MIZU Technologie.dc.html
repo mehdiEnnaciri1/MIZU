@@ -81,6 +81,39 @@ a:hover{color:#8C7B6B;}
     </div>
   </section>
 
+  <section class="m-vsec m-vsec2" id="videos" data-screen-label="Vidéos TOTO" style="padding:0 0 160px;">
+    <div style="max-width:1440px;margin:0 auto;padding:0 72px;">
+      <h2 style="margin:0 0 56px;font-family:Jost, sans-serif;font-weight:500;font-size:36px;line-height:1.1;letter-spacing:0.02em;text-transform:uppercase;color:#0A0A0A;text-align:center;">La technologie TOTO en vidéo</h2>
+      <div class="m-vgrid" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px;row-gap:40px;">
+        <sc-for list="{{ vids }}" as="v" hint-placeholder-count="4">
+          <div class="m-vcard" style="display:flex;flex-direction:column;gap:16px;">
+            <div style="position:relative;aspect-ratio:16 / 9;border-radius:16px;overflow:hidden;background:#2A2622;">
+              <sc-if value="{{ v.idle }}" hint-placeholder-val="{{ true }}">
+                <button type="button" onClick="{{ v.play }}" aria-label="{{ v.label }}" style="position:absolute;inset:0;width:100%;height:100%;padding:0;border:0;background:none;cursor:pointer;display:block;">
+                  <img src="{{ v.thumb }}" alt="" width="1280" height="720" loading="lazy" decoding="async" style="width:100%;height:100%;object-fit:cover;display:block;">
+                  <span style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:72px;height:72px;border-radius:50%;background:rgba(255,255,255,0.92);display:grid;place-items:center;"><svg width="26" height="26" viewBox="0 0 24 24" fill="#2A2622" aria-hidden="true"><path d="M8 5v14l11-7z"></path></svg></span>
+                </button>
+              </sc-if>
+              <sc-if value="{{ v.playing }}" hint-placeholder-val="{{ false }}">
+                <iframe src="{{ v.embed }}" title="{{ v.title }}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" style="position:absolute;inset:0;width:100%;height:100%;border:0;"></iframe>
+              </sc-if>
+            </div>
+            <span style="font-size:15px;font-weight:500;color:#2A2622;">{{ v.title }}</span>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+  </section>
+
+  <section class="m-callsec m-devsec" data-screen-label="Bandeau devis" style="background:#2A2622;">
+    <div style="max-width:1440px;margin:0 auto;padding:112px 72px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:16px;">
+      <h2 style="margin:0;font-family:Jost, sans-serif;font-weight:500;font-size:36px;line-height:1.2;letter-spacing:0.02em;text-transform:uppercase;color:#FFFFFF;">Recevez votre devis en quelques clics</h2>
+      <div style="margin-top:24px;">
+        <a href="MIZU%20Selection.dc.html#devis" style="display:inline-flex;align-items:center;gap:12px;min-height:48px;padding:16px 28px;border-radius:999px;background:#FFFFFF;color:#2A2622;font-size:16px;line-height:20px;font-weight:500;" style-hover="background:#E8E2DA;color:#2A2622;">Demandez votre devis</a>
+      </div>
+    </div>
+  </section>
+
   <section class="m-callsec" data-screen-label="Bandeau d'appel" style="background:#F5F1EC;">
     <div style="max-width:1440px;margin:0 auto;padding:128px 72px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:16px;">
       <h2 style="margin:0;font-family:Jost, sans-serif;font-weight:500;font-size:36px;line-height:1.2;letter-spacing:0.02em;text-transform:uppercase;color:#0A0A0A;">Essayer un Washlet au showroom</h2>
@@ -97,6 +130,7 @@ a:hover{color:#8C7B6B;}
 </x-dc>
 <script type="text/x-dc" data-dc-script>
 class Component extends DCLogic {
+  state = { vplay: '' };
   componentDidMount() {
     this.onReady = () => this.forceUpdate();
     window.addEventListener('mizu-ready', this.onReady);
@@ -112,8 +146,21 @@ class Component extends DCLogic {
       { anchor: 'ewater', name: 'Ewater+', jp: 'きれい除菌水', pid: 'rw', img: 'img/toto/TCF801EG_NW1.jpg', product: 'WASHLET® RW', ref: 'TCF801EG', desc: 'Une eau électrolysée qui nettoie la douchette et la cuvette après chaque utilisation, sans produit chimique.', points: ['Nettoyage automatique de la douchette', 'Sans produit chimique', 'Activé après chaque utilisation'] }
     ];
     const techs = data.map((d, i) => ({ ...d, num: '0' + (i + 1), imgCol: i % 2 === 0 ? '1 / span 7' : '6 / span 7', txtCol: i % 2 === 0 ? '9 / span 4' : '1 / span 4' }));
+    const VIDEOS = [
+      { id: '0RlPubkqVlE', title: 'Actilight - TOTO', img: 'img/video/actilight.webp' },
+      { id: '_TSVQLYfEDs', title: 'Hybrid Ecology - WASHLET TOTO', img: 'img/video/hybrid-ecology.webp' },
+      { id: 'NzzWXmZAgH4', title: 'TOTO Fit for Royalty', img: 'img/video/fit-for-royalty.webp' },
+      { id: '1WzuANpb_Pk', title: 'Self Cleaning Wand - WASHLET TOTO', img: 'img/video/self-cleaning-wand.webp' }
+    ];
+    // Façade : vignette locale + bouton lecture ; l'iframe youtube-nocookie n'existe qu'après le clic (aucune requête YouTube avant).
+    const vids = VIDEOS.slice(0, 4).map((v) => ({
+      title: v.title, thumb: v.img, label: 'Lire la vidéo : ' + v.title,
+      idle: this.state.vplay !== v.id, playing: this.state.vplay === v.id,
+      embed: 'https://www.youtube-nocookie.com/embed/' + v.id + '?autoplay=1&rel=0',
+      play: () => this.setState({ vplay: v.id })
+    }));
     const equipped = M ? M.products.filter((p) => p.brand === 'TOTO').slice(0, 4) : [];
-    return { techs, equipped };
+    return { techs, equipped, vids };
   }
 }
 </script>

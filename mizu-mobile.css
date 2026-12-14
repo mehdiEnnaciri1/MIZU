@@ -313,6 +313,13 @@
   .m-ttxt h2{font-size:28px !important;margin-top:8px !important}
   .m-ttxt p{font-size:15px !important;margin:20px 0 !important}
   .m-equip{padding:0 0 56px !important}
+  .m-vsec{padding:56px 0 0 !important}
+  .m-vsec2{padding:0 0 56px !important}
+  .m-vsec > div{padding:0 20px !important}
+  .m-vsec h2{font-size:26px !important;margin-bottom:24px !important}
+  .m-vsec .m-sechead{margin-bottom:24px !important}
+  .m-vsec .m-sechead h2{margin-bottom:0 !important}
+  .m-vgrid{grid-template-columns:minmax(0,1fr) !important;row-gap:28px !important}
   .m-equip > div{padding:0 20px !important}
   .m-equip h2{font-size:26px !important;margin-bottom:24px !important}
 

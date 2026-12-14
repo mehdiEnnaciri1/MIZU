@@ -45,7 +45,7 @@ a:hover{color:#8C7B6B;}
   <section class="m-intro" data-screen-label="Introduction" style="padding:144px 0 120px;">
     <div style="max-width:880px;margin:0 auto;padding:0 72px;display:flex;flex-direction:column;align-items:center;gap:20px;text-align:center;">
       <p style="margin:0;font-size:13px;letter-spacing:0.2em;text-transform:uppercase;font-weight:500;color:#8C7B6B;">La maison</p>
-      <h2 style="margin:0;font-family:Jost, sans-serif;font-weight:500;font-size:36px;line-height:1.2;letter-spacing:0.02em;text-transform:uppercase;color:#0A0A0A;">L’univers {{ m.name }}</h2>
+      <h2 style="margin:0;font-family:Jost, sans-serif;font-weight:500;font-size:36px;line-height:1.2;letter-spacing:0.02em;text-transform:uppercase;color:#0A0A0A;">L’univers {{ m.name }}<span style="text-transform:none;">{{ suffix }}</span></h2>
       <p style="margin:8px 0 0;font-size:17px;line-height:1.9;font-weight:300;color:#5A4E42;text-wrap:pretty;">{{ m.intro }}</p>
     </div>
   </section>
@@ -132,7 +132,7 @@ class Component extends DCLogic {
     const M = window.MIZU;
     const fallback = this.props.maison ?? 'toto';
     const key = this.state.key || (M && M.param('m')) || fallback;
-    if (!M) return { m: {}, tabs: [], features: [], amb: [], cats: [], items: [] };
+    if (!M) return { m: {}, suffix: '', tabs: [], features: [], amb: [], cats: [], items: [] };
     const m = M.maisons[key] || M.maisons.toto;
     const all = M.all().filter((p) => p.brand === m.name);
     const cc = {}; all.forEach((p) => { cc[p.cat] = (cc[p.cat] || 0) + 1; });
@@ -167,7 +167,8 @@ class Component extends DCLogic {
     const ambList = m.amb.map((s, i) => (bn && bn.amb[i] && s === bn.amb[i][0])
       ? { src: 'img/bannieres/maison-' + bn.f + '_ambiance-' + (i + 1) + '_1440x1296.webp', alt: bn.amb[i][1] }
       : { src: s, alt: 'Ambiance ' + m.name });
-    return { m, logoSrc, tabs, features, heroSrc, heroMob, heroAlt, amb: ambList, cats, items: (cat === 'Tout' ? all : all.filter((p) => p.cat === cat)).filter((p, i, arr) => arr.findIndex((x) => x.model === p.model) === i).slice(0, 8) };
+    const suffix = m.key === 'carimali' ? ' design water_space' : ''; // 1re mention du nom dans le texte de la page
+    return { m, suffix, logoSrc, tabs, features, heroSrc, heroMob, heroAlt, amb: ambList, cats, items: (cat === 'Tout' ? all : all.filter((p) => p.cat === cat)).filter((p, i, arr) => arr.findIndex((x) => x.model === p.model) === i).slice(0, 8) };
   }
 }
 </script>
