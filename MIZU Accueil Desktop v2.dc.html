@@ -98,7 +98,7 @@ input::placeholder{color:#8C7B6B;}
         <div style="max-width:760px;">
           <p style="margin:0 0 28px;display:flex;align-items:center;gap:20px;font-size:13px;letter-spacing:0.4em;text-transform:uppercase;font-weight:500;"><span style="width:56px;height:1px;background:#FFFFFF;"></span>Wellness design · Casablanca</p>
           <h1 style="margin:0;font-family:Jost, sans-serif;font-weight:500;font-size:clamp(44px, 6vh, 60px);line-height:1.15;letter-spacing:0.04em;text-transform:uppercase;">L’art de composer<br>l’invisible</h1>
-          <p style="margin:24px 0 40px;max-width:520px;font-size:16px;line-height:1.8;font-weight:300;letter-spacing:0.02em;">Nous composons des expériences de bien-être autour de quatre maisons d’exception : TOTO, BAGNODESIGN, JEE-O et CARIMALI.</p>
+          <p style="margin:24px 0 40px;max-width:520px;font-size:16px;line-height:1.8;font-weight:300;letter-spacing:0.02em;">Nous composons des expériences de bien-être autour de quatre maisons d’exception : TOTO, BAGNODESIGN, JEE-O et CARIMALI design water_space.</p>
           <div class="m-hero-btns" style="display:flex;gap:14px;align-items:center;">
             <a href="MIZU%20Showroom.dc.html" data-btn="1" style="display:inline-flex;align-items:center;gap:12px;min-height:48px;padding:16px 28px;border-radius:999px;background:#7D7063;color:#FFFFFF;font-size:16px;line-height:20px;font-weight:500;white-space:nowrap;transition:transform .25s ease, box-shadow .25s ease;" style-hover="transform:translateY(-2px);box-shadow:0 10px 28px rgba(125,112,99,0.45);color:#FFFFFF;">Réservez votre consultation privée <span data-arrow="1" style="display:inline-block;transition:transform .25s ease;">→</span></a>
             <a href="#maisons" style="display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:14.5px 26.5px;border-radius:999px;border:1.5px solid #FFFFFF;color:#FFFFFF;font-size:16px;line-height:20px;font-weight:500;white-space:nowrap;transition:background-color .25s ease, color .25s ease;" style-hover="background:#FFFFFF;color:#2A2622;"><span style="width:6px;height:6px;border-radius:50%;background:currentColor;"></span>Découvrir les maisons</a>
@@ -238,6 +238,36 @@ input::placeholder{color:#8C7B6B;}
             <a href="MIZU%20Technologie.dc.html" style="display:inline-flex;align-items:center;min-height:44px;padding:8.5px 20.5px;border-radius:999px;border:1.5px solid #2A2622;font-size:15px;font-weight:500;transition:background-color .25s ease, color .25s ease;" style-hover="background:#2A2622;color:#FFFFFF;">Voir la fiche</a>
           </div>
         </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIDEOS TOTO -->
+  <section class="m-vsec" id="videos-toto" data-screen-label="Vidéos TOTO" style="padding:120px 0 0;">
+    <div style="max-width:1440px;margin:0 auto;padding:0 72px;">
+      <div class="m-sechead" data-reveal="1" style="display:flex;flex-direction:column;align-items:center;margin-bottom:56px;">
+        <h2 style="margin:0;font-family:Jost, sans-serif;font-weight:500;font-size:36px;line-height:1.1;letter-spacing:0.02em;text-transform:uppercase;color:#0A0A0A;text-align:center;">A propos de la technologie TOTO</h2>
+      </div>
+      <div class="m-vgrid" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:24px;row-gap:40px;">
+        <sc-for list="{{ vids }}" as="v" hint-placeholder-count="3">
+          <div class="m-vcard" style="display:flex;flex-direction:column;gap:16px;">
+            <div style="position:relative;aspect-ratio:16 / 9;border-radius:16px;overflow:hidden;background:#2A2622;">
+              <sc-if value="{{ v.idle }}" hint-placeholder-val="{{ true }}">
+                <button type="button" onClick="{{ v.play }}" aria-label="{{ v.label }}" style="position:absolute;inset:0;width:100%;height:100%;padding:0;border:0;background:none;cursor:pointer;display:block;">
+                  <img src="{{ v.thumb }}" alt="" width="1280" height="720" loading="lazy" decoding="async" style="width:100%;height:100%;object-fit:cover;display:block;">
+                  <span style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:72px;height:72px;border-radius:50%;background:rgba(255,255,255,0.92);display:grid;place-items:center;"><svg width="26" height="26" viewBox="0 0 24 24" fill="#2A2622" aria-hidden="true"><path d="M8 5v14l11-7z"></path></svg></span>
+                </button>
+              </sc-if>
+              <sc-if value="{{ v.playing }}" hint-placeholder-val="{{ false }}">
+                <iframe src="{{ v.embed }}" title="{{ v.title }}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" style="position:absolute;inset:0;width:100%;height:100%;border:0;"></iframe>
+              </sc-if>
+            </div>
+            <span style="font-size:15px;font-weight:500;color:#2A2622;">{{ v.title }}</span>
+          </div>
+        </sc-for>
+      </div>
+      <div style="display:flex;justify-content:center;margin-top:48px;">
+        <a href="MIZU%20Technologie.dc.html" style="display:inline-flex;align-items:center;min-height:48px;padding:14.5px 26.5px;border-radius:999px;border:1.5px solid #2A2622;font-size:16px;line-height:20px;font-weight:500;" style-hover="background:#2A2622;color:#FFFFFF;">Découvrir plus</a>
       </div>
     </div>
   </section>
@@ -404,7 +434,7 @@ input::placeholder{color:#8C7B6B;}
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props="{&quot;headerMode&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;verre&quot;,&quot;transparent&quot;],&quot;default&quot;:&quot;transparent&quot;,&quot;tsType&quot;:&quot;'verre'|'transparent'&quot;,&quot;section&quot;:&quot;Header&quot;},&quot;heroAutoplay&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Hero&quot;},&quot;showWhatsApp&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Contact&quot;}}">
 class Component extends DCLogic {
-  state = { tech: 0, scrolled: false, lang: (window.MIZU_LANG ? window.MIZU_LANG.get() : 'fr'), slide: 0, brand: 'Tout', menu: false, maisons: false, nlEmail: '', nlMsg: '' };
+  state = { tech: 0, scrolled: false, lang: (window.MIZU_LANG ? window.MIZU_LANG.get() : 'fr'), slide: 0, brand: 'Tout', vplay: '', menu: false, maisons: false, nlEmail: '', nlMsg: '' };
   rootRef = React.createRef();
 
   componentDidMount() {
@@ -534,12 +564,29 @@ class Component extends DCLogic {
       { id: 'rw', brand: 'TOTO', name: 'WASHLET® RW', cat: 'Abattant lavant', ref: 'TCF801EG', img: 'img/toto/TCF801EG_NW1.jpg', zoom: 1 },
       { id: 'vas', brand: 'BAGNODESIGN', name: 'Vasque à encastrer', cat: 'Céramique blanche', ref: 'AQS-ENV-713', img: 'img/bagno/AQS-ENV-713-WH.jpg', zoom: 1 },
       { id: 'bec', brand: 'JEE-O', name: 'Bec mural', cat: 'Inox brossé', ref: '300-1500', img: 'img/jeeo/300-1500.jpg', zoom: 2.2 },
-      { id: 'bon', brand: 'JEE-O', name: 'Bonde de vasque', cat: 'Inox brossé', ref: '001-0010', img: 'img/jeeo/001-0010.jpg', zoom: 2.4 }
+      { id: 'bon', brand: 'JEE-O', name: 'Bonde de vasque', cat: 'Inox brossé', ref: '001-0010', img: 'img/jeeo/001-0010.jpg', zoom: 2.4 },
+      // CARIMALI (absent d'Odoo) : pièces du catalogue statique (noms et images de mizu-catalogue.js)
+      { id: '00-1809-N-CR', brand: 'CARIMALI', name: 'Colonne de douche fixe thermostatique Stick Ø250 (00-1809-N)', cat: 'Chromé', ref: '00-1809-N-CR', img: 'img/carimali/00-1809-n.webp', zoom: 1 },
+      { id: '0-DSD0701-CR', brand: 'CARIMALI', name: 'Mitigeur lavabo monotrou (0-DSD0701)', cat: 'Chromé', ref: '0-DSD0701-CR', img: 'img/carimali/0-dsd0701.webp', zoom: 1 },
+      { id: '00-0900-CR', brand: 'CARIMALI', name: 'Colonne de douche fixe thermostatique', cat: 'Chromé', ref: '00-0900-CR', img: 'img/carimali/00-0900.webp', zoom: 1 }
     ];
     // Nouveautés : Odoo (sort=-updated_at, 8 pièces) ; liste locale ci-dessus si Odoo n'est pas disponible.
     const live = window.MIZU && window.MIZU.newest ? window.MIZU.newest(brand).map((p) => ({ id: p.qid || p.id, brand: p.brand, name: p.name, cat: p.onRequest ? p.cat + ' · Sur demande' : p.cat, ref: p.ref, img: p.img, zoom: p.zoom })) : [];
     const products = live.length ? live : (brand === 'Tout' ? all.slice(0, 8) : all.filter((p) => p.brand === brand));
-    const filters = ['Tout', 'TOTO', 'BAGNODESIGN', 'JEE-O'].map((label) => ({
+    const VIDEOS = [
+      { id: '0RlPubkqVlE', title: 'Actilight - TOTO', img: 'img/video/actilight.webp' },
+      { id: '_TSVQLYfEDs', title: 'Hybrid Ecology - WASHLET TOTO', img: 'img/video/hybrid-ecology.webp' },
+      { id: 'NzzWXmZAgH4', title: 'TOTO Fit for Royalty', img: 'img/video/fit-for-royalty.webp' },
+      { id: '1WzuANpb_Pk', title: 'Self Cleaning Wand - WASHLET TOTO', img: 'img/video/self-cleaning-wand.webp' }
+    ];
+    // Façade : vignette locale + bouton lecture ; l'iframe youtube-nocookie n'existe qu'après le clic (aucune requête YouTube avant).
+    const vids = VIDEOS.slice(0, 3).map((v) => ({
+      title: v.title, thumb: v.img, label: 'Lire la vidéo : ' + v.title,
+      idle: this.state.vplay !== v.id, playing: this.state.vplay === v.id,
+      embed: 'https://www.youtube-nocookie.com/embed/' + v.id + '?autoplay=1&rel=0',
+      play: () => this.setState({ vplay: v.id })
+    }));
+    const filters = ['Tout', 'TOTO', 'BAGNODESIGN', 'JEE-O', 'CARIMALI'].map((label) => ({
       label,
       bg: label === brand ? '#2A2622' : '#FFFFFF',
       ink: label === brand ? '#FFFFFF' : '#2A2622',
@@ -549,6 +596,7 @@ class Component extends DCLogic {
 
     return {
       rootRef: this.rootRef,
+      vids,
       topBg: glass ? '#2A2622' : 'rgba(42,38,34,0)',
       headerBg: glass ? 'rgba(255,255,255,0.95)' : 'rgba(255,255,255,0)',
       headerInk: glass ? '#2A2622' : '#FFFFFF',
