@@ -28,9 +28,12 @@
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:320,&quot;height&quot;:500},&quot;p&quot;:{&quot;editor&quot;:null,&quot;tsType&quot;:&quot;object&quot;},&quot;height&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;340px&quot;,&quot;tsType&quot;:&quot;string&quot;}}">
+const inSel = (id) => !!(window.MIZU && id && window.MIZU.sel().some((x) => x.id === id));
+const toggleSel = (id, qty) => { const M = window.MIZU; if (!M || !id) return; if (inSel(id)) M.setSel(M.sel().filter((x) => x.id !== id)); else M.addSel(id, qty); };
 class Component extends DCLogic {
-  state = { added: false };
-  componentWillUnmount() { clearTimeout(this.t); }
+  // Bouton + Sélection / Ajouté ✓ : l'état vient du stockage de la Sélection (un clic ajoute, un 2e clic retire).
+  componentDidMount() { this.onSel = () => this.forceUpdate(); window.addEventListener('mizu-sel', this.onSel); }
+  componentWillUnmount() { window.removeEventListener('mizu-sel', this.onSel); }
   renderVals() {
     const p = this.props.p || {};
     return {
@@ -39,14 +42,9 @@ class Component extends DCLogic {
       sub: p.finish ? p.cat + ' · ' + p.finish : p.cat,
       refLabel: p.onRequest ? (p.ref + ' · Sur demande') : p.ref,
       h: this.props.height ?? '340px',
-      addLabel: this.state.added ? 'Ajouté ✓' : '+ Sélection',
-      addBg: this.state.added ? '#7D7063' : '#2A2622',
-      add: () => {
-        if (window.MIZU && p.id) window.MIZU.addSel(p.id);
-        this.setState({ added: true });
-        clearTimeout(this.t);
-        this.t = setTimeout(() => this.setState({ added: false }), 1800);
-      }
+      addLabel: inSel(p.id) ? 'Ajouté ✓' : '+ Sélection',
+      addBg: inSel(p.id) ? '#7D7063' : '#2A2622',
+      add: () => toggleSel(p.id)
     };
   }
 }

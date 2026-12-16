@@ -20,8 +20,11 @@ html,body{margin:0;padding:0;background:#FFFFFF;}
 a{color:inherit;text-decoration:none;}
 a:hover{color:#8C7B6B;}
 input::placeholder{color:#8C7B6B;}
+/* Squelette des tuiles Nouveautés en attente de leur photo technique (Odoo en cours de chargement) */
+.mz-skel{position:absolute;inset:0;background:linear-gradient(100deg,rgba(255,255,255,0) 30%,rgba(255,255,255,0.65) 50%,rgba(255,255,255,0) 70%) #EDE9E4;background-size:220% 100%;animation:mzskel 1.4s ease-in-out infinite;}
+@keyframes mzskel{from{background-position:120% 0}to{background-position:-120% 0}}
+@media (prefers-reduced-motion:reduce){.mz-skel{animation:none}}
 </style>
-<script>window.MIZU_LITE = 1;</script>
 <script src="mizu-data.js"></script>
 <script src="mizu-ambiances.js"></script>
 <script src="mizu-i18n.js"></script>
@@ -293,6 +296,7 @@ input::placeholder{color:#8C7B6B;}
           <div style="display:flex;flex-direction:column;">
             <a class="m-card-img" href="MIZU%20Produit.dc.html?id={{ p.id }}" style="position:relative;display:block;height:340px;border-radius:16px;background:#F3F1EE;overflow:hidden;transition:background-color .3s ease;" style-hover="background:#ECE7E0;">
               <img src="{{ p.img }}" alt="{{ p.alt }}" loading="lazy" decoding="async" style="position:absolute;inset:{{ p.inset }};width:{{ p.box }};height:{{ p.box }};object-fit:contain;mix-blend-mode:{{ p.blend }};transform:scale({{ p.zoom }});">
+              <sc-if value="{{ p.skel }}" hint-placeholder-val="{{ false }}"><span class="mz-skel" aria-hidden="true"></span></sc-if>
               <span class="m-card-badge" style="position:absolute;top:14px;right:14px;padding:6px 12px;border-radius:999px;background:#FFFFFF;font-size:11px;font-weight:600;letter-spacing:0.08em;">{{ p.brand }}</span>
             </a>
             <h3 class="m-card-title" style="margin:20px 0 6px;font-size:18px;font-weight:600;line-height:1.3;">{{ p.name }}</h3>
@@ -302,7 +306,7 @@ input::placeholder{color:#8C7B6B;}
             </div>
             <div class="m-card-btns" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:18px;">
               <a href="MIZU%20Produit.dc.html?id={{ p.id }}" style="display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:999px;border:1.5px solid #B8986A;font-size:14px;font-weight:500;transition:border-color .25s ease;" style-hover="border-color:#2A2622;color:#2A2622;">Fiche</a>
-              <a href="MIZU%20Selection.dc.html" onClick="{{ p.add }}" style="display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:999px;background:#2A2622;color:#FFFFFF;font-size:14px;font-weight:500;transition:background-color .25s ease;" style-hover="background:#7D7063;color:#FFFFFF;">Devis</a>
+              <button type="button" onClick="{{ p.add }}" style="display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:999px;border:0;background:{{ p.devisBg }};color:#FFFFFF;font-family:Jost, sans-serif;font-size:14px;font-weight:500;cursor:pointer;transition:background-color .25s ease;" style-hover="background:#7D7063;color:#FFFFFF;">{{ p.devisLabel }}</button>
             </div>
           </div>
         </sc-for>
@@ -455,6 +459,9 @@ class Component extends DCLogic {
     window.addEventListener('scroll', this.onScroll, { passive: true });
     this.onReady = () => this.forceUpdate();
     window.addEventListener('mizu-ready', this.onReady);
+    window.addEventListener('mizu-sel', this.onReady);
+    // Chargement d'Odoo terminé (toutes les pages de la liste) : tant qu'il ne l'est pas, les tuiles sans photo restent en squelette.
+    try { window.MIZU.whenReady().then(() => { this.odooDone = true; this.forceUpdate(); }, () => { this.odooDone = true; this.forceUpdate(); }); } catch (e) { this.odooDone = true; }
     this.onLang = () => this.setState({ lang: window.MIZU_LANG ? window.MIZU_LANG.get() : 'fr' });
     window.addEventListener('mizu-lang', this.onLang);
     this.onLang();
@@ -500,6 +507,7 @@ class Component extends DCLogic {
 
   componentWillUnmount() {
     window.removeEventListener('scroll', this.onScroll);
+    window.removeEventListener('mizu-sel', this.onReady);
     clearInterval(this.timer);
     clearInterval(this.techTimer);
     if (this.io) this.io.disconnect();
@@ -586,15 +594,21 @@ class Component extends DCLogic {
     // Nouveautés : les 40 fiches de mizu-ambiances.js passent en premier. Les cartes sont construites DIRECTEMENT depuis cette table
     // (nom, finition, code Odoo, marque) : aucune attente d'Odoo, elles restent affichées si l'API est lente ou injoignable.
     // Les nouveautés Odoo suivent quand elles arrivent. Les fiches du 2e lot s'ajouteront seules avec le fichier.
-    const NOUV_AMBIANCE = true; // true : image d'ambiance (contain, produit entier) ; false : photo technique du produit (si connue d'Odoo)
+    const NOUV_AMBIANCE = false; // true : image d'ambiance (contain, produit entier) ; false : photo technique du produit (celle d'Odoo, comme sur toutes les cartes)
     const AMB = window.MIZU_AMB || {};
     const M = window.MIZU;
-    const tech0 = (k) => { const x = M && M.all ? M.all().find((q) => q.odoo && q.ref === AMB[k].o) : null; return x ? x.img : ''; };
-    const ambCard = (k) => { const a = AMB[k]; const tp = !NOUV_AMBIANCE && tech0(k); return {
-      id: k, brand: a.b, name: a.n || a.alt, cat: a.v || '', ref: a.o || a.m || '',
-      img: tp || 'img/produits-ambiance/' + a.f, zoom: 1, alt: a.alt,
-      inset: tp ? '36px' : '0px', box: tp ? 'calc(100% - 72px)' : '100%', blend: tp ? 'multiply' : 'normal',
-      add: () => { if (M) M.addSel(k); } }; };
+    // Photo technique = celle de la fiche Odoo (seule source pour 35 des 40 pièces) : tuile vide le temps du chargement d'Odoo.
+    // Si Odoo est injoignable, repli sur l'image d'ambiance (la carte reste utile). NOUV_AMBIANCE = true : toujours l'ambiance.
+    const byRef = new Map(); (M && M.all ? M.all() : []).forEach((q) => { if (q.odoo && q.img && !q.noimg) byRef.set(q.ref, q); });
+    const odooPending = !!M && !!M.catalogStatus && !this.odooDone && ['idle', 'loading', 'ok'].indexOf(M.catalogStatus()) >= 0; // 'error' / 'off' : injoignable, on bascule sur l'ambiance
+    const BLANK = 'data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAA=';
+    const inSel = (id) => !!(M && id && M.sel().some((x) => x.id === id));
+    const toggleSel = (id) => { if (!M || !id) return; if (inSel(id)) M.setSel(M.sel().filter((x) => x.id !== id)); else M.addSel(id, 1); };
+    const devis = (id) => ({ devisLabel: inSel(id) ? 'Ajouté ✓' : 'Devis', devisBg: inSel(id) ? '#7D7063' : '#2A2622', add: () => toggleSel(id) });
+    const ambCard = (k) => { const a = AMB[k]; const q = byRef.get(a.o) || byRef.get(k); const amb = NOUV_AMBIANCE || (!q && !odooPending);
+      const img = amb ? 'img/produits-ambiance/' + a.f : (q ? q.img : BLANK);
+      return { id: k, brand: a.b, name: a.n || a.alt, cat: a.v || '', ref: a.o || a.m || '', img, zoom: 1, alt: amb ? a.alt : (a.n || a.alt),
+        inset: amb ? '0px' : '36px', box: amb ? '100%' : 'calc(100% - 72px)', blend: amb ? 'normal' : 'multiply', skel: !amb && !q, ...devis(k) }; };
     const ambAll = Object.keys(AMB).filter((k) => AMB[k] && AMB[k].f && AMB[k].b);
     const ambT = ambAll.filter((k) => AMB[k].b === 'TOTO'), ambJ = ambAll.filter((k) => AMB[k].b === 'JEE-O');
     let ambSel = [];
@@ -604,7 +618,7 @@ class Component extends DCLogic {
       for (let i = 0; i < Math.max(ambT.length, ambJ.length); i++) { if (ambT[i]) ambSel.push(ambT[i]); if (ambJ[i]) ambSel.push(ambJ[i]); }
     }
     const seen = new Set(ambSel.map((k) => AMB[k].o));
-    const allCards = ambSel.map(ambCard).concat(rest.filter((c) => !seen.has(c.ref)).map((c) => ({ alt: c.name, inset: '36px', box: 'calc(100% - 72px)', blend: 'multiply', add: () => { if (M) M.addSel(c.sid || c.id); }, ...c })));
+    const allCards = ambSel.map(ambCard).concat(rest.filter((c) => !seen.has(c.ref)).map((c) => ({ skel: false, alt: c.name, inset: '36px', box: 'calc(100% - 72px)', blend: 'multiply', ...devis(c.sid || c.id), ...c })));
     const products = allCards.slice(0, nouvLimit);
     const nouvMore = allCards.length > nouvLimit;
     const nouvMoreLabel = 'Afficher plus (' + Math.min(nouvLimit, allCards.length) + ' / ' + allCards.length + ')';

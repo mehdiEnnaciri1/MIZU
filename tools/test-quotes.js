@@ -11,13 +11,14 @@ const fake = spawn(process.execPath, [path.join(__dirname, 'fake-odoo.js'), Stri
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const J = (p) => fetch(URL0 + p).then((r) => r.json());
 let pass = 0, fail = 0;
-const ok = (c, m) => { if (c) pass++; else { fail++; console.log('  ÉCHEC :', m); } };
+const ok = (c, m) => { if (c) pass++; else { fail++; console._log('  ÉCHEC :', m); } };
 const logs = [];
 ['log', 'error'].forEach((k) => { const o = console[k]; console[k] = (...a) => { logs.push(a.join(' ')); }; console['_' + k] = o; });
 
 const mkRes = () => { const r = { code: 200, body: null, headers: {} }; r.status = (c) => { r.code = c; return r; }; r.json = (o) => { r.body = o; return r; }; r.setHeader = (k, v) => { r.headers[k] = v; }; return r; };
 const call = async (mod, body, extra) => { const res = mkRes(); await mod(Object.assign({ method: 'POST', body, headers: { 'x-forwarded-for': '203.0.113.7' }, query: {} }, extra || {}), res); return res; };
 const base = (o) => Object.assign({ name: 'Salma Bennani', email: 'salma@example.test', phone: '+212 600 000 000', city: 'Rabat', notes: 'Hôtel de 12 chambres', profile: 'pro', company: 'Atelier BK', activity_id: 1, job: 'Architecte', delay: '3_6m', wants_visit: true, elapsed_ms: 9000, website: '', items: [{ ref: 'AQE-ECO-I302', name: 'Mitigeur lavabo', brand: 'BAGNODESIGN', finish: 'Chromé', qty: 2, odoo: true }, { ref: '00-0900-CR', name: 'Colonne', brand: 'CARIMALI', finish: '', qty: 1, odoo: false }, { ref: 'B552E', name: 'Bidet', brand: 'TOTO', finish: '', qty: 1, odoo: true }, { ref: 'INCONNU-1', name: 'Article X', brand: 'TOTO', finish: '', qty: 3, odoo: true }] }, o || {});
+const appt = (o) => Object.assign({ appointment: true, kind: 'Au showroom', slot_label: 'Au showroom · Mer 17 déc. à 10:00', slot_date: '2026-12-17', slot_time: '10:00', brands: ['TOTO', 'JEE-O'], name: 'Karim Alaoui', email: 'karim@example.test', phone: '+212 600 111 222', city: 'Casablanca', project: 'Salle de bain de 8 m²', website: '', elapsed_ms: 9000 }, o || {});
 const mode = (m) => J('/__mode?m=' + m);
 const state = () => J('/__state');
 
@@ -111,7 +112,74 @@ const state = () => J('/__state');
     console._log('   ids résolus :', JSON.stringify(ids), '— non résolus (articles marqués odoo) :', items.filter((it, i) => it.odoo && !ids[i]).length + '/4');
     ok(ids[0] === 127 && ids[1] === 130 && ids[2] === 130 && ids[3] === null && ids[4] === null, 'résolution exacte + équivalence');
   });
-  ok(!logs.join('\n').includes('cle-de-test') && !logs.join('\n').includes('salma@example') && !logs.join('\n').includes('Salma'), 'journaux sans clé ni donnée personnelle');
+  // ---- Rendez-vous showroom (même route /api/quotes, appointment:true) ----
+  await t('rendez-vous 201 : POST Odoo showroom=true sans lignes, description balisée, copie dans appointments', async () => {
+    const r = await call(quotes, appt());
+    ok(r.code === 200 && r.body.ok && r.body.odoo === 'sent', 'réponse sent ' + JSON.stringify(r.body));
+    const s = await state(); const p = s.odooPosts[0];
+    ok(s.odooPosts.length === 1 && p.showroom === true && Array.isArray(p.lines) && p.lines.length === 0, 'showroom=true, lines vide ' + JSON.stringify(p));
+    ok(p.customer_type === 'individual' && !('company' in p) && p.project_city === 'Casablanca' && p.name === 'Karim Alaoui' && p.phone === '+212 600 111 222', 'particulier sans société');
+    ok(p.description.startsWith('[Rendez-vous showroom]') && /Date et heure souhaitées : 2026-12-17 à 10:00/.test(p.description) && /Type de rendez-vous : Au showroom/.test(p.description) && /Ville : Casablanca/.test(p.description) && /Message : Salle de bain/.test(p.description), 'description ' + JSON.stringify(p.description));
+    ok(s.rows.length === 1 && s.rows[0].odoo_status === 'sent' && Number.isInteger(s.rows[0].odoo_id) && s.rows[0].items.length === 0 && s.rows[0].wants_visit === true, 'ligne quotes sent ' + JSON.stringify(s.rows[0]));
+    ok(s.appts.length === 1 && s.appts[0].kind === 'Au showroom' && s.appts[0].slot_label.startsWith('Au showroom') && s.appts[0].brands.join() === 'TOTO,JEE-O' && s.appts[0].email === 'karim@example.test' && s.appts[0].project === 'Salle de bain de 8 m²', 'ligne appointments (Admin) : ' + JSON.stringify(s.appts[0]));
+  });
+  await t('rendez-vous : société renseignée -> professional', async () => {
+    await call(quotes, appt({ company: 'Hôtel Atlas' }));
+    const p = (await state()).odooPosts[0];
+    ok(p.customer_type === 'professional' && p.company === 'Hôtel Atlas', 'professional + company');
+  });
+  await t('rendez-vous 400 local : nom, e-mail, téléphone, créneau', async () => {
+    const r = await call(quotes, appt({ name: '', email: 'x', phone: '12', slot_label: '' }));
+    ok(r.code === 400 && r.body.fields.name && r.body.fields.email && r.body.fields.phone && r.body.fields.slot, 'fields ' + JSON.stringify(r.body));
+    const s = await state(); ok(s.rows.length === 0 && s.appts.length === 0 && s.odooPosts.length === 0, 'rien enregistré ni envoyé');
+  });
+  await t('rendez-vous 400 Odoo : champs renvoyés (notes -> project), rejected, copie appointments gardée', async () => {
+    await mode('bad');
+    const r = await call(quotes, appt());
+    ok(r.code === 400 && r.body.fields.name && r.body.fields.email && r.body.fields.city === 'Valeur invalide.', 'fields ' + JSON.stringify(r.body));
+    const s = await state(); ok(s.rows[0].odoo_status === 'rejected' && s.appts.length === 1, 'rejected, rendez-vous conservé');
+  });
+  await t('rendez-vous : Odoo refuse « lines » vide -> rejected, AUCUN contournement (un seul POST)', async () => {
+    await mode('nolines');
+    const r = await call(quotes, appt());
+    const s = await state();
+    ok(r.code === 400 && r.body.error === 'invalid' && r.body.fields._ && s.odooPosts.length === 1 && s.rows[0].odoo_status === 'rejected' && /lines/.test(s.rows[0].odoo_error), 'refus signalé ' + JSON.stringify(r.body));
+  });
+  await t('rendez-vous 503 / 401 / réseau : accepté, to_resend', async () => {
+    for (const m of ['503', '401', 'drop']) {
+      await J('/__reset'); await mode(m);
+      const r = await call(quotes, appt());
+      ok(r.code === 200 && r.body.odoo === 'queued' && (await state()).rows[0].odoo_status === 'to_resend' && (await state()).appts.length === 1, m + ' -> to_resend');
+    }
+  });
+  await t('rendez-vous : interrupteur éteint -> to_resend, AUCUN appel Odoo, copie appointments faite', async () => {
+    process.env.ODOO_QUOTES_ENABLED = 'false';
+    const g0 = (await state()).odooGets;
+    const r = await call(quotes, appt());
+    process.env.ODOO_QUOTES_ENABLED = 'true';
+    const s = await state();
+    ok(r.body.odoo === 'queued' && s.rows[0].odoo_status === 'to_resend' && s.odooPosts.length === 0 && s.odooGets === g0 && s.appts.length === 1, 'aucun appel Odoo');
+  });
+  await t('rendez-vous : échec de la copie appointments -> la demande reste acceptée (quotes sauvegardée)', async () => {
+    await J('/__apptfail?on=1');
+    const r = await call(quotes, appt());
+    const s = await state();
+    ok(r.code === 200 && r.body.ok && s.rows.length === 1 && s.appts.length === 0 && s.odooPosts.length === 1, 'quotes + Odoo ok, appointments en échec journalisé');
+  });
+  await t('rendez-vous : anti-spam (piège, délai, e-mail 3/h, IP 5/h) et 503 si Supabase en panne', async () => {
+    let r = await call(quotes, appt({ website: 'http://spam' })); ok(r.code === 200 && (await state()).rows.length === 0 && (await state()).appts.length === 0, 'piège : rien enregistré');
+    r = await call(quotes, appt({ elapsed_ms: 1500 })); ok(r.code === 200 && (await state()).rows.length === 0, 'trop rapide : rien enregistré');
+    for (let i = 0; i < 3; i++) await call(quotes, appt());
+    r = await call(quotes, appt()); ok(r.code === 429, '4e rendez-vous même e-mail : 429 (' + r.code + ')');
+    await J('/__reset');
+    for (let i = 0; i < 5; i++) await call(quotes, appt({ email: 'v' + i + '@example.test' }));
+    r = await call(quotes, appt({ email: 'autre@example.test' })); ok(r.code === 429, '6e même IP : 429 (' + r.code + ')');
+    await J('/__reset');
+    const keep = process.env.SUPABASE_SERVICE_ROLE_KEY; delete process.env.SUPABASE_SERVICE_ROLE_KEY;
+    r = await call(quotes, appt({ email: 'panne@example.test' })); process.env.SUPABASE_SERVICE_ROLE_KEY = keep;
+    ok(r.code === 500 && (await state()).odooPosts.length === 0, 'Supabase indisponible : erreur, rien envoyé à Odoo (' + r.code + ')');
+  });
+  ok(!logs.join('\n').includes('cle-de-test') && !logs.join('\n').includes('salma@example') && !logs.join('\n').includes('Salma') && !logs.join('\n').includes('karim@example') && !logs.join('\n').includes('Karim'), 'journaux sans clé ni donnée personnelle');
   console._log('\n' + pass + ' contrôles réussis, ' + fail + ' échecs');
   fake.kill(); process.exit(fail ? 1 : 0);
 })();

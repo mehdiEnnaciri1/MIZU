@@ -1,9 +1,9 @@
 // Faux serveur local : imite l'API Odoo (/api/v1/...) ET l'API REST Supabase (/rest/v1/quotes). Aucun accès réseau externe.
 // Usage : node tools/fake-odoo.js [port]   (puis ODOO_API_URL=http://127.0.0.1:<port> SUPABASE_URL=http://127.0.0.1:<port>)
-// Mode d'Odoo changé à chaud : GET /__mode?m=ok|bad|401|503|drop|lines   — état : GET /__state
+// Mode d'Odoo changé à chaud : GET /__mode?m=ok|bad|401|503|drop|lines|nolines (nolines : Odoo refuse une demande SANS ligne)   — état : GET /__state
 const http = require('http');
 const port = +process.argv[2] || 4010;
-const st = { mode: 'ok', rows: [], odooPosts: [], odooGets: 0, nextId: 1, oppId: 500 };
+const st = { mode: 'ok', rows: [], appts: [], apptFail: false, odooPosts: [], odooGets: 0, nextId: 1, oppId: 500 };
 const PRODUCTS = [
   { id: 127, reference: 'AQE-ECO-I302', name: 'Mitigeur lavabo', brand: 'BAGNODESIGN', category: 'Robinetterie', in_stock: true, updated_at: '2026-12-01' },
   { id: 130, reference: 'BIDS15', name: 'Bidet suspendu', brand: 'TOTO', category: 'Bidets', in_stock: true, updated_at: '2026-12-02' },
@@ -17,10 +17,12 @@ http.createServer((req, res) => {
   req.on('end', () => {
     const p = u.pathname;
     if (p === '/__mode') { st.mode = u.searchParams.get('m') || 'ok'; return send(res, 200, { mode: st.mode }); }
-    if (p === '/__state') return send(res, 200, { mode: st.mode, rows: st.rows, odooPosts: st.odooPosts, odooGets: st.odooGets });
-    if (p === '/__reset') { st.rows = []; st.odooPosts = []; st.odooGets = 0; st.mode = 'ok'; return send(res, 200, {}); }
+    if (p === '/__state') return send(res, 200, { mode: st.mode, rows: st.rows, appts: st.appts, odooPosts: st.odooPosts, odooGets: st.odooGets });
+    if (p === '/__apptfail') { st.apptFail = u.searchParams.get('on') === '1'; return send(res, 200, {}); }
+    if (p === '/__reset') { st.rows = []; st.appts = []; st.apptFail = false; st.odooPosts = []; st.odooGets = 0; st.mode = 'ok'; return send(res, 200, {}); }
 
     // ---- Supabase ----
+    if (p === '/rest/v1/appointments' && req.method === 'POST') { if (st.apptFail) return send(res, 500, {}); st.appts.push(JSON.parse(raw)); res.writeHead(201); return res.end(); }
     if (p === '/rest/v1/quotes') {
       const q = u.searchParams;
       if (req.method === 'POST') { const r = Object.assign({ id: 'row-' + st.nextId++, created_at: new Date().toISOString() }, JSON.parse(raw)); st.rows.push(r); return send(res, 201, [r]); }
@@ -55,6 +57,7 @@ http.createServer((req, res) => {
       const b = JSON.parse(raw); st.odooPosts.push(b);
       const f = {};
       if (st.mode === 'bad') { f.name = 'Champ obligatoire.'; f.email = 'Adresse e-mail invalide.'; f.project_city = 'Texte trop long.'; }
+      if (st.mode === 'nolines' && !(b.lines || []).length) f['lines'] = 'Au moins une ligne est requise.';
       if (st.mode === 'lines' && (b.lines || []).length) f['lines[0].product_id'] = 'Article 1 introuvable ou non disponible sur le site.';
       if (Object.keys(f).length) return send(res, 400, { error: { code: 'invalid_request', message: 'Demande invalide.', fields: f } });
       return send(res, 201, { id: st.oppId++ });
