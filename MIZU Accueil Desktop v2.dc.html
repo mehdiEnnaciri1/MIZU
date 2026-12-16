@@ -18,6 +18,7 @@ a{color:inherit;text-decoration:none;}
 a:hover{color:#8C7B6B;}
 input::placeholder{color:#8C7B6B;}
 </style>
+<script>window.MIZU_LITE = 1;</script>
 <script src="mizu-data.js"></script>
 <script src="mizu-ambiances.js"></script>
 <script src="mizu-i18n.js"></script>
@@ -298,11 +299,17 @@ input::placeholder{color:#8C7B6B;}
             </div>
             <div class="m-card-btns" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:18px;">
               <a href="MIZU%20Produit.dc.html?id={{ p.id }}" style="display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:999px;border:1.5px solid #B8986A;font-size:14px;font-weight:500;transition:border-color .25s ease;" style-hover="border-color:#2A2622;color:#2A2622;">Fiche</a>
-              <a href="MIZU%20Selection.dc.html" style="display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:999px;background:#2A2622;color:#FFFFFF;font-size:14px;font-weight:500;transition:background-color .25s ease;" style-hover="background:#7D7063;color:#FFFFFF;">Devis</a>
+              <a href="MIZU%20Selection.dc.html" onClick="{{ p.add }}" style="display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:999px;background:#2A2622;color:#FFFFFF;font-size:14px;font-weight:500;transition:background-color .25s ease;" style-hover="background:#7D7063;color:#FFFFFF;">Devis</a>
             </div>
           </div>
         </sc-for>
       </div>
+
+      <sc-if value="{{ hasMore }}" hint-placeholder-val="{{ false }}">
+        <div class="m-more" style="display:flex;justify-content:center;margin-top:56px;">
+          <button type="button" onClick="{{ more }}" style="min-height:48px;padding:14px 28px;border-radius:999px;border:1.5px solid #2A2622;background:#FFFFFF;font-family:Jost, sans-serif;font-size:16px;font-weight:500;color:#2A2622;cursor:pointer;" style-hover="background:#2A2622;color:#FFFFFF;">{{ moreLabel }}</button>
+        </div>
+      </sc-if>
 
       <div style="display:flex;justify-content:center;margin-top:64px;">
         <a href="MIZU%20Catalogue.dc.html" data-btn="1" style="display:inline-flex;align-items:center;gap:12px;min-height:48px;padding:14.5px 26.5px;border-radius:999px;border:1.5px solid #2A2622;font-size:16px;font-weight:500;white-space:nowrap;transition:background-color .25s ease, color .25s ease;" style-hover="background:#2A2622;color:#FFFFFF;">Toute la sélection <span data-arrow="1" style="display:inline-block;transition:transform .25s ease;">→</span></a>
@@ -434,7 +441,7 @@ input::placeholder{color:#8C7B6B;}
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props="{&quot;headerMode&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;verre&quot;,&quot;transparent&quot;],&quot;default&quot;:&quot;transparent&quot;,&quot;tsType&quot;:&quot;'verre'|'transparent'&quot;,&quot;section&quot;:&quot;Header&quot;},&quot;heroAutoplay&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Hero&quot;},&quot;showWhatsApp&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Contact&quot;}}">
 class Component extends DCLogic {
-  state = { tech: 0, scrolled: false, lang: (window.MIZU_LANG ? window.MIZU_LANG.get() : 'fr'), slide: 0, brand: 'Tout', vplay: '', menu: false, maisons: false, nlEmail: '', nlMsg: '' };
+  state = { tech: 0, scrolled: false, lang: (window.MIZU_LANG ? window.MIZU_LANG.get() : 'fr'), slide: 0, brand: 'Tout', nouvLimit: 12, vplay: '', menu: false, maisons: false, nlEmail: '', nlMsg: '' };
   rootRef = React.createRef();
 
   componentDidMount() {
@@ -515,7 +522,7 @@ class Component extends DCLogic {
   }
 
   renderVals() {
-    const { tech, scrolled, lang, slide, brand } = this.state;
+    const { tech, scrolled, lang, slide, brand, nouvLimit } = this.state;
     const glass = (this.props.headerMode ?? 'transparent') === 'verre' || scrolled;
 
     const slideData = [
@@ -571,32 +578,33 @@ class Component extends DCLogic {
       { id: '00-0900-CR', brand: 'CARIMALI', name: 'Colonne de douche fixe thermostatique', cat: 'Chromé', ref: '00-0900-CR', img: 'img/carimali/00-0900.webp', zoom: 1 }
     ];
     // Nouveautés : Odoo (sort=-updated_at, 8 pièces) ; liste locale ci-dessus si Odoo n'est pas disponible.
-    const live = window.MIZU && window.MIZU.newest ? window.MIZU.newest(brand).map((p) => ({ id: p.qid || p.id, brand: p.brand, name: p.name, cat: p.onRequest ? p.cat + ' · Sur demande' : p.cat, ref: p.ref, img: p.img, zoom: p.zoom })) : [];
+    const live = window.MIZU && window.MIZU.newest ? window.MIZU.newest(brand).map((p) => ({ id: p.qid || p.id, brand: p.brand, name: p.name, cat: p.onRequest ? p.cat + ' · Sur demande' : p.cat, ref: p.ref, img: p.img, zoom: p.zoom, sid: p.id })) : [];
     const rest = live.length ? live : (brand === 'Tout' ? all.slice(0, 8) : all.filter((p) => p.brand === brand));
-    // Nouveautés : les fiches de mizu-ambiances.js (id -> image d'ambiance) passent en premier, les nouveautés Odoo suivent.
-    // Une fiche non chargée (API lente ou injoignable) est sautée : pas de carte vide. Les 7 du 2e lot s'ajouteront seules avec le fichier.
-    const NOUV_AMBIANCE = true; // true : image d'ambiance (contain, produit entier) ; false : photo technique du produit
+    // Nouveautés : les 40 fiches de mizu-ambiances.js passent en premier. Les cartes sont construites DIRECTEMENT depuis cette table
+    // (nom, finition, code Odoo, marque) : aucune attente d'Odoo, elles restent affichées si l'API est lente ou injoignable.
+    // Les nouveautés Odoo suivent quand elles arrivent. Les fiches du 2e lot s'ajouteront seules avec le fichier.
+    const NOUV_AMBIANCE = true; // true : image d'ambiance (contain, produit entier) ; false : photo technique du produit (si connue d'Odoo)
     const AMB = window.MIZU_AMB || {};
-    const EQ = { B552E: 'BIDS15', '701-0042': 'DSS19', '700-6902': 'PDM37', '701-0012': 'PPP44', '701-0062': 'PS11' }; // id de la fiche -> référence Odoo (la page Accueil ne charge pas le catalogue statique)
-    const Mm = window.MIZU;
-    const pool = Mm ? Mm.all() : [];
-    const ak = (Mm ? Mm.catalogStatus() : '') + ':' + pool.length;
-    if (this.ambKey !== ak) {
-      this.ambKey = ak;
-      this.ambList = Object.keys(AMB).map((k) => { const p = pool.find((x) => x.odoo && (x.ref === k || x.ref === EQ[k])); return p ? { k, p } : null; }).filter(Boolean);
-    }
-    const toCard = ({ k, p }) => ({ id: k, brand: p.brand, name: p.name, cat: p.onRequest ? p.cat + ' · Sur demande' : p.cat, ref: p.ref,
-      img: NOUV_AMBIANCE ? 'img/produits-ambiance/' + AMB[k].f : p.img, zoom: NOUV_AMBIANCE ? 1 : p.zoom,
-      alt: NOUV_AMBIANCE ? AMB[k].alt : p.name, inset: NOUV_AMBIANCE ? '0px' : '36px', box: NOUV_AMBIANCE ? '100%' : 'calc(100% - 72px)', blend: NOUV_AMBIANCE ? 'normal' : 'multiply' });
-    const ambT = (this.ambList || []).filter((x) => x.p.brand === 'TOTO'), ambJ = (this.ambList || []).filter((x) => x.p.brand === 'JEE-O');
+    const M = window.MIZU;
+    const tech0 = (k) => { const x = M && M.all ? M.all().find((q) => q.odoo && q.ref === AMB[k].o) : null; return x ? x.img : ''; };
+    const ambCard = (k) => { const a = AMB[k]; const tp = !NOUV_AMBIANCE && tech0(k); return {
+      id: k, brand: a.b, name: a.n || a.alt, cat: a.v || '', ref: a.o || a.m || '',
+      img: tp || 'img/produits-ambiance/' + a.f, zoom: 1, alt: a.alt,
+      inset: tp ? '36px' : '0px', box: tp ? 'calc(100% - 72px)' : '100%', blend: tp ? 'multiply' : 'normal',
+      add: () => { if (M) M.addSel(k); } }; };
+    const ambAll = Object.keys(AMB).filter((k) => AMB[k] && AMB[k].f && AMB[k].b);
+    const ambT = ambAll.filter((k) => AMB[k].b === 'TOTO'), ambJ = ambAll.filter((k) => AMB[k].b === 'JEE-O');
     let ambSel = [];
     if (brand === 'TOTO') ambSel = ambT;
     else if (brand === 'JEE-O') ambSel = ambJ;
     else if (brand === 'Tout') { // alterne TOTO / JEE-O, puis la suite de la marque la plus longue
       for (let i = 0; i < Math.max(ambT.length, ambJ.length); i++) { if (ambT[i]) ambSel.push(ambT[i]); if (ambJ[i]) ambSel.push(ambJ[i]); }
     }
-    const seen = new Set(ambSel.map((x) => x.p.ref));
-    const products = ambSel.map(toCard).concat(rest.filter((c) => !seen.has(c.ref)).map((c) => ({ alt: c.name, inset: '36px', box: 'calc(100% - 72px)', blend: 'multiply', ...c })));
+    const seen = new Set(ambSel.map((k) => AMB[k].o));
+    const allCards = ambSel.map(ambCard).concat(rest.filter((c) => !seen.has(c.ref)).map((c) => ({ alt: c.name, inset: '36px', box: 'calc(100% - 72px)', blend: 'multiply', add: () => { if (M) M.addSel(c.sid || c.id); }, ...c })));
+    const products = allCards.slice(0, nouvLimit);
+    const nouvMore = allCards.length > nouvLimit;
+    const nouvMoreLabel = 'Afficher plus (' + Math.min(nouvLimit, allCards.length) + ' / ' + allCards.length + ')';
     const VIDEOS = [
       { id: '0RlPubkqVlE', title: 'Actilight - TOTO', img: 'img/video/actilight.webp' },
       { id: '_TSVQLYfEDs', title: 'Hybrid Ecology - WASHLET TOTO', img: 'img/video/hybrid-ecology.webp' },
@@ -615,11 +623,14 @@ class Component extends DCLogic {
       bg: label === brand ? '#2A2622' : '#FFFFFF',
       ink: label === brand ? '#FFFFFF' : '#2A2622',
       line: label === brand ? '#2A2622' : '#E4DED6',
-      select: () => this.setState({ brand: label })
+      select: () => this.setState({ brand: label, nouvLimit: 12 })
     }));
 
     return {
       rootRef: this.rootRef,
+      hasMore: nouvMore,
+      moreLabel: nouvMoreLabel,
+      more: () => this.setState({ nouvLimit: nouvLimit + 12 }),
       vids,
       topBg: glass ? '#2A2622' : 'rgba(42,38,34,0)',
       headerBg: glass ? 'rgba(255,255,255,0.95)' : 'rgba(255,255,255,0)',
