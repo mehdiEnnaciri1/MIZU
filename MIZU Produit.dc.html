@@ -308,10 +308,10 @@ class Component extends DCLogic {
   renderVals() {
     const M = window.MIZU;
     if (!M) return { p: {}, gallery: [], finishes: [], panels: [], related: [], docs: [], skelOn: true, ficheOn: false, notFound: false };
-    // Chargement d'Odoo : squelette (jamais la fiche par défaut). Chargement fini et identifiant inconnu : « Cette pièce n'est plus disponible ».
+    // Chargement d'Odoo : squelette (jamais la fiche par défaut). Chargement fini et identifiant absent ou inconnu : « Cette pièce n'est plus disponible ».
     const wantId = M.param('id');
     if (M.pending && M.pending(wantId)) return { p: {}, gallery: [], finishes: [], panels: [], related: [], docs: [], skelOn: true, ficheOn: false, notFound: false };
-    if (wantId && !M.byId(wantId)) return { p: {}, gallery: [], finishes: [], panels: [], related: [], docs: [], skelOn: false, ficheOn: false, notFound: true };
+    if (!wantId || !M.byId(wantId)) return { p: {}, gallery: [], finishes: [], panels: [], related: [], docs: [], skelOn: false, ficheOn: false, notFound: true };
     const p = M.byId(wantId) || M.byId(this.props.productId ?? 'neorest') || M.products[0];
     const mFound = Object.values(M.maisons).find((m) => m.name === p.brand);
     const mKey = mFound ? mFound.key : '';
