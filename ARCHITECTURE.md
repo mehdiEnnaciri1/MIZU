@@ -68,3 +68,6 @@ Bannières validées, converties en WebP par `node tools/convert-bannieres.js [d
 - Id d'article Odoo : retrouvé côté serveur par référence exacte (`/products?q=`, équivalences BIDS15/B552E, DSS19, PDM37, PPP44, PS11) pour les seuls articles marqués `odoo` ; les autres vont dans `description`.
 - Variables : `QUOTE_IP_SALT` (sel du hachage IP), `TURNSTILE_SECRET` (facultative : active la vérification côté serveur, le formulaire n'envoie pas encore de jeton).
 - Tests sans réseau externe : `node tools/test-quotes.js` (faux serveur `tools/fake-odoo.js`).
+
+## Ambiances produit (img/produits-ambiance/, mizu-ambiances.js)
+Visuels d'ambiance validés (lot 45 : 40 fiches TOTO et JEE-O), WebP 1024×1024 copiés tels quels (jamais reconvertis ni recadrés). `mizu-ambiances.js` : `window.MIZU_AMB = { "<id de la fiche>": { f, alt } }` (clé = l'id de l'adresse de la fiche, par exemple `B552E`, `701-0042`). `MIZU Produit.dc.html` place l'image en 2e position de la galerie de SA fiche (après la photo technique, avant les ambiances de la marque), en `contain`. Générés par `node tools/import-galeries-45.js <tableau.csv> <dossier-source>` : SHA-256 vérifié avant usage et après copie.
