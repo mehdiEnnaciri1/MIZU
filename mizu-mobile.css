@@ -395,3 +395,18 @@
   .m-sortsel{height:44px !important}
   .m-pinfo > a{min-height:44px;align-items:center}
 }
+
+/* ORDINATEUR PORTABLE / TABLETTE PAYSAGE (900–1 439 px) — la mise en page ordinateur n'est plus forcée à 1 440 px de large :
+   plus de défilement horizontal. ≥ 1 440 px et ≤ 899 px sont inchangés. */
+@media (min-width:900px) and (max-width:1439px){
+  .m-root,[style*="min-width:1440px"]{min-width:0 !important}
+}
+/* sous 1 100 px : marges latérales de 72 à 40 px (les pages ont des marges en style inline : on cible leur valeur) */
+@media (min-width:900px) and (max-width:1099px){
+  .m-root [style*="0 72px"],.m-root [style*="px 72px"]{padding-left:40px !important;padding-right:40px !important}
+  /* Catalogue : colonne des filtres plus étroite, espacement réduit, grille à 2 colonnes */
+  .m-listgrid{grid-template-columns:220px minmax(0,1fr) !important;column-gap:32px !important}
+  .m-listgrid .m-cards{grid-template-columns:repeat(2,minmax(0,1fr)) !important}
+  .m-toolbar{flex-wrap:wrap;row-gap:16px}
+  .m-search{width:200px !important}
+}
