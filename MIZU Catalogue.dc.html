@@ -94,7 +94,7 @@ a:hover{color:#8C7B6B;}
         <sc-if value="{{ apiDown }}" hint-placeholder-val="{{ false }}">
           <div style="margin:0 0 32px;padding:14px 20px;border-radius:12px;background:#F5F1EC;font-size:14px;color:#5A4E42;">Le catalogue en ligne est momentanément indisponible. Nous affichons la sélection enregistrée sur le site.</div>
         </sc-if>
-        <div class="m-cards" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:24px;row-gap:56px;">
+        <div class="m-cards" data-loaded="{{ loaded }}" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:24px;row-gap:56px;padding-top:{{ padTop }};padding-bottom:{{ padBot }};">
           <sc-for list="{{ items }}" as="p" hint-placeholder-count="6">
             <dc-import name="MIZU-Carte" p="{{ p }}" height="380px" hint-size="100%,520px"></dc-import>
           </sc-for>
@@ -126,7 +126,10 @@ a:hover{color:#8C7B6B;}
 </x-dc>
 <script type="text/x-dc" data-dc-script>
 class Component extends DCLogic {
-  state = { brand: null, cat: 'Tout', sort: 'Maison', limit: 24, noIO: false, q: '', sheet: false };
+  state = { brand: null, cat: 'Tout', sort: 'Maison', limit: 24, noIO: false, q: '', sheet: false, r0: 0, r1: 9 };
+  // Virtualisation : `limit` reste le nombre de pièces « chargées » (compteurs, défilement infini, position restaurée) mais seules les
+  // rangées proches de l'écran sont dessinées (r0..r1) ; le reste est remplacé par un remplissage de même hauteur (padding de la grille).
+  // Hauteur d'une rangée (carte + espacement) et nombre de colonnes sont mesurés sur la grille elle-même (repli : 436 px, 3 colonnes).
   // Défilement infini : les 24 pièces suivantes se chargent à l'approche du bas (IntersectionObserver), 5 fois au plus
   // (AUTO_MAX) ; ensuite le bouton « Afficher plus » prend le relais pour que le pied de page reste atteignable.
   // Retour depuis une fiche (bouton retour du navigateur) : filtres, nombre de pièces chargées et position sont restaurés (sessionStorage).
@@ -135,13 +138,15 @@ class Component extends DCLogic {
     window.addEventListener('mizu-ready', this.onReady);
     if (window.MIZU) this.forceUpdate();
     this.restoreFromFiche();
-    this.onScrollSave = () => { this.save(); this.pump(); };
+    this.onScrollSave = () => { this.save(); this.pump(); this.win(); };
+    this.onResize = () => { this.pitch = 0; this.win(); };
+    window.addEventListener('resize', this.onResize);
     window.addEventListener('scroll', this.onScrollSave, { passive: true });
     window.addEventListener('pagehide', this.onScrollSave);
   }
-  componentDidUpdate() { this.save(); this.watch(); }
+  componentDidUpdate() { this.save(); this.watch(); this.win(); }
   componentWillUnmount() {
-    window.removeEventListener('mizu-ready', this.onReady); window.removeEventListener('scroll', this.onScrollSave); window.removeEventListener('pagehide', this.onScrollSave);
+    window.removeEventListener('mizu-ready', this.onReady); window.removeEventListener('scroll', this.onScrollSave); window.removeEventListener('pagehide', this.onScrollSave); window.removeEventListener('resize', this.onResize);
     if (this.io) this.io.disconnect(); clearInterval(this.rt); document.body.style.overflow = '';
   }
   save() {
@@ -162,6 +167,26 @@ class Component extends DCLogic {
       n++; window.scrollTo(0, saved.y);
       if (Math.abs(window.scrollY - saved.y) < 4 || n > 55) { clearInterval(this.rt); this.restoring = false; this.save(); }
     }, 150);
+  }
+  // Mesure la grille (colonnes, pas d'une rangée) puis calcule les rangées à dessiner : l'écran + 4 rangées de marge au-dessus et en dessous.
+  win() {
+    if (this.wraf) return;
+    this.wraf = requestAnimationFrame(() => {
+      this.wraf = 0;
+      const g = document.querySelector('.m-cards'); if (!g) return;
+      const cols = Math.max(1, (getComputedStyle(g).gridTemplateColumns || '').split(' ').filter(Boolean).length);
+      let changed = cols !== this.cols; this.cols = cols;
+      if (!this.pitch && g.children.length > cols) {
+        const d = g.children[cols].offsetTop - g.children[0].offsetTop;
+        if (d > 100) { this.pitch = d; changed = true; }
+      }
+      const pitch = this.pitch || 436;
+      const top = g.getBoundingClientRect().top + window.scrollY;
+      const vh = window.innerHeight || 800;
+      const r0 = Math.max(0, Math.floor((window.scrollY - top) / pitch) - 4);
+      const r1 = Math.max(r0 + 1, Math.ceil((window.scrollY + vh - top) / pitch) + 4);
+      if (changed || r0 !== this.state.r0 || r1 !== this.state.r1) this.setState({ r0, r1 });
+    });
   }
   // Filet de sécurité : un saut de défilement très rapide (touche Fin) peut enjamber le repère sans que l'observateur ne signale rien.
   pump() {
@@ -230,7 +255,11 @@ class Component extends DCLogic {
     const catChips = cats.slice(0, 9);
     const sorts = ['Maison', 'Catégorie', 'Nom'].map((label) => ({ label, line: label === sort ? '#2A2622' : '#E4DED6', select: () => { this.setState({ sort: label, limit: 24 }); this.toTop(); } }));
     const total = items.length;
+    const cols = this.cols || 3; const pitch = this.pitch || 436;
+    const shown = Math.min(total, limit); const rows = Math.ceil(shown / cols);
+    const r0 = Math.min(this.state.r0, Math.max(0, rows - 1)); const r1 = Math.min(this.state.r1, rows - 1);
     return {
+      padTop: (r0 * pitch) + 'px', padBot: (Math.max(0, rows - 1 - r1) * pitch) + 'px', loaded: shown,
       brands, cats, sorts, catChips,
       sheetCls: this.state.sheet ? 'is-open' : '',
       openSheet: () => this.setSheet(true),
@@ -239,7 +268,7 @@ class Component extends DCLogic {
       setSort: (e) => { this.setState({ sort: e.target.value, limit: 24 }); this.toTop(); },
       sortMaison: sort === 'Maison', sortCat: sort === 'Catégorie', sortNom: sort === 'Nom',
       apiDown: M.catalogStatus && M.catalogStatus() === 'error',
-      items: items.slice(0, limit),
+      items: items.slice(0, limit).slice(r0 * cols, (r1 + 1) * cols),
       autoMore: total > limit && !this.state.noIO,
       hasMore: total > limit && !!this.state.noIO, // bouton seulement si IntersectionObserver n'existe pas
       endMsg: total > 24 && total <= limit,

@@ -18,6 +18,11 @@ html,body{margin:0;padding:0;background:#FFFFFF;}
 *{box-sizing:border-box;}
 a{color:inherit;text-decoration:none;}
 a:hover{color:#8C7B6B;}
+.mz-skel{position:absolute;inset:0;background:linear-gradient(100deg,rgba(255,255,255,0) 30%,rgba(255,255,255,0.65) 50%,rgba(255,255,255,0) 70%) #EDE9E4;background-size:220% 100%;animation:mzskel 1.4s ease-in-out infinite;}
+.mz-skel-l{position:relative;display:block;overflow:hidden;border-radius:8px;background:#EDE9E4;}
+.mz-skel-l::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,rgba(255,255,255,0) 30%,rgba(255,255,255,0.65) 50%,rgba(255,255,255,0) 70%);background-size:220% 100%;animation:mzskel 1.4s ease-in-out infinite;}
+@keyframes mzskel{0%{background-position:120% 0}100%{background-position:-120% 0}}
+@media (prefers-reduced-motion:reduce){.mz-skel,.mz-skel-l::after{animation:none}}
 </style>
 <script src="mizu-data.js"></script>
 <script src="mizu-catalogue.js"></script>
@@ -30,6 +35,38 @@ a:hover{color:#8C7B6B;}
 
   <section class="m-psec" data-screen-label="Fiche produit" style="padding:40px 0 144px;">
     <div class="m-pwrap" style="max-width:1440px;margin:0 auto;padding:0 72px;">
+      <sc-if value="{{ skelOn }}" hint-placeholder-val="{{ false }}">
+        <div class="m-pskel" role="status" aria-busy="true" aria-label="Chargement de la fiche">
+          <span class="mz-skel-l" style="width:320px;max-width:100%;height:14px;margin-bottom:32px;"></span>
+          <div class="m-pgrid" style="display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);column-gap:72px;align-items:start;">
+            <div style="display:flex;flex-direction:column;gap:16px;">
+              <div class="m-gal-main" style="position:relative;height:680px;border-radius:24px;background:#F3F1EE;overflow:hidden;"><span class="mz-skel" aria-hidden="true"></span></div>
+              <div class="m-thumbs" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;">
+                <span class="mz-skel-l" style="height:128px;border-radius:14px;"></span><span class="mz-skel-l" style="height:128px;border-radius:14px;"></span><span class="mz-skel-l" style="height:128px;border-radius:14px;"></span>
+              </div>
+            </div>
+            <div class="m-pinfo" style="display:flex;flex-direction:column;">
+              <span class="mz-skel-l" style="width:180px;height:14px;margin-bottom:18px;"></span>
+              <span class="mz-skel-l" style="width:80%;height:38px;margin-bottom:14px;"></span>
+              <span class="mz-skel-l" style="width:120px;height:14px;"></span>
+              <span class="mz-skel-l" style="width:100%;height:14px;margin-top:36px;"></span>
+              <span class="mz-skel-l" style="width:96%;height:14px;margin-top:12px;"></span>
+              <span class="mz-skel-l" style="width:88%;height:14px;margin-top:12px;"></span>
+              <span class="mz-skel-l" style="width:60%;height:14px;margin-top:12px;"></span>
+              <span class="mz-skel-l" style="width:100%;height:52px;border-radius:999px;margin-top:48px;"></span>
+              <span class="mz-skel-l" style="width:100%;height:52px;border-radius:999px;margin-top:12px;"></span>
+            </div>
+          </div>
+        </div>
+      </sc-if>
+      <sc-if value="{{ notFound }}" hint-placeholder-val="{{ false }}">
+        <div class="m-pnf" style="display:flex;flex-direction:column;align-items:center;gap:24px;padding:120px 0 40px;text-align:center;">
+          <h1 style="margin:0;font-family:Jost, sans-serif;font-weight:500;font-size:32px;line-height:1.2;letter-spacing:0.02em;color:#0A0A0A;">Cette pièce n'est plus disponible</h1>
+          <p style="margin:0;max-width:460px;font-size:16px;line-height:1.7;font-weight:300;color:#5A4E42;">Elle a peut-être été retirée du catalogue, ou le lien n'est plus à jour.</p>
+          <a href="MIZU%20Catalogue.dc.html" style="display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:14px 32px;border-radius:999px;background:#2A2622;color:#FFFFFF;font-family:Jost, sans-serif;font-size:16px;font-weight:500;" style-hover="background:#7D7063;color:#FFFFFF;">Voir le catalogue</a>
+        </div>
+      </sc-if>
+      <sc-if value="{{ ficheOn }}" hint-placeholder-val="{{ true }}">
       <span class="m-crumb" style="display:block;margin-bottom:32px;font-size:13px;letter-spacing:0.06em;color:#8C7B6B;"><a href="MIZU%20Accueil%20Desktop%20v2.dc.html" style-hover="color:#2A2622;">Accueil</a> &nbsp;/&nbsp; <a href="MIZU%20Maison.dc.html?m={{ mKey }}" style-hover="color:#2A2622;">{{ p.brand }}</a> &nbsp;/&nbsp; <a href="MIZU%20Catalogue.dc.html" style-hover="color:#2A2622;">{{ p.cat }}</a> &nbsp;/&nbsp; <span style="color:#2A2622;">{{ title }}</span></span>
       <div class="m-pgrid" style="display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);column-gap:72px;align-items:start;">
         <div style="display:flex;flex-direction:column;gap:16px;">
@@ -129,10 +166,12 @@ a:hover{color:#8C7B6B;}
           </div>
         </div>
       </div>
+      </sc-if>
     </div>
   </section>
 
   <section class="m-recsec" data-screen-label="Recommandations" style="padding:0 0 160px;">
+    <sc-if value="{{ ficheOn }}" hint-placeholder-val="{{ true }}">
     <div style="max-width:1440px;margin:0 auto;padding:0 72px;">
       <h2 class="m-rech2" style="margin:0 0 56px;font-family:Jost, sans-serif;font-weight:500;font-size:36px;line-height:1.1;letter-spacing:0.02em;text-transform:uppercase;color:#0A0A0A;text-align:center;">Vous aimerez aussi</h2>
       <div class="m-cards" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));column-gap:24px;row-gap:48px;">
@@ -141,6 +180,7 @@ a:hover{color:#8C7B6B;}
         </sc-for>
       </div>
     </div>
+    </sc-if>
   </section>
 
   <sc-if value="{{ hasProduct }}" hint-placeholder-val="{{ false }}">
@@ -267,9 +307,12 @@ class Component extends DCLogic {
   componentWillUnmount() { window.removeEventListener('mizu-ready', this.onReady); window.removeEventListener('mizu-sel', this.onSel); clearTimeout(this.t); }
   renderVals() {
     const M = window.MIZU;
-    if (!M) return { p: {}, gallery: [], finishes: [], panels: [], related: [] };
-    if (M.pending && M.pending(M.param('id'))) return { p: {}, gallery: [], finishes: [], panels: [], related: [], docs: [] }; // pièce Odoo en cours de chargement : pas de fiche par défaut à la place
-    const p = M.byId(M.param('id')) || M.byId(this.props.productId ?? 'neorest') || M.products[0];
+    if (!M) return { p: {}, gallery: [], finishes: [], panels: [], related: [], docs: [], skelOn: true, ficheOn: false, notFound: false };
+    // Chargement d'Odoo : squelette (jamais la fiche par défaut). Chargement fini et identifiant inconnu : « Cette pièce n'est plus disponible ».
+    const wantId = M.param('id');
+    if (M.pending && M.pending(wantId)) return { p: {}, gallery: [], finishes: [], panels: [], related: [], docs: [], skelOn: true, ficheOn: false, notFound: false };
+    if (wantId && !M.byId(wantId)) return { p: {}, gallery: [], finishes: [], panels: [], related: [], docs: [], skelOn: false, ficheOn: false, notFound: true };
+    const p = M.byId(wantId) || M.byId(this.props.productId ?? 'neorest') || M.products[0];
     const mFound = Object.values(M.maisons).find((m) => m.name === p.brand);
     const mKey = mFound ? mFound.key : '';
     const maison = mFound || { origin: 'MIZU', amb: [] }; // marque hors des 4 maisons (catalogue Odoo)
@@ -325,6 +368,7 @@ class Component extends DCLogic {
     const desc = (p.desc || '').replace(/\r/g, '').replace(/ \| /g, '\n');
     return {
       p, mKey, gallery, finishes, panels, related, qty, finishName,
+      skelOn: false, ficheOn: true, notFound: false,
       hasProduct: !!p.id,
       title: p.model || p.name,
       desc,
