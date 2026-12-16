@@ -22,8 +22,8 @@
         </button>
       </div>
       <a href="MIZU%20Accueil%20Desktop%20v2.dc.html" aria-label="MIZU" class="m-hlogo" style="position:relative;display:block;width:110px;height:36px;" style-hover="opacity:0.8;">
-          <img src="img/logos/mizu-white.png" alt="MIZU" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:{{ logoWhiteOp }};transition:opacity 400ms ease;">
-          <img src="img/logos/mizu-black.png" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:{{ logoBlackOp }};transition:opacity 400ms ease;">
+          <img class="mz-logo-blanc" src="img/logo/mizu-logo-h72.png" srcset="img/logo/mizu-logo-h72.png 2x, img/logo/mizu-logo-h108.png 3x" alt="MIZU" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:{{ logoWhiteOp }};transition:opacity 400ms ease;">
+          <img src="img/logo/mizu-logo-h72.png" srcset="img/logo/mizu-logo-h72.png 2x, img/logo/mizu-logo-h108.png 3x" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:{{ logoBlackOp }};transition:opacity 400ms ease;">
         </a>
       <div class="m-hright" style="display:flex;gap:12px;justify-content:flex-end;align-items:center;font-size:13px;font-weight:500;letter-spacing:0.08em;">
         <span class="m-hide" style="display:flex;gap:8px;align-items:center;margin-right:8px;"><span onClick="{{ setFr }}" style="cursor:pointer;opacity:{{ frOp }};">FR</span><span style="opacity:0.4;">/</span><span onClick="{{ setEn }}" style="cursor:pointer;opacity:{{ enOp }};">EN</span></span>
@@ -41,7 +41,7 @@
   <div onClick="{{ closeMenu }}" style="position:fixed;inset:0;z-index:80;background:rgba(245,241,236,0.6);opacity:{{ overlayOp }};pointer-events:{{ overlayPE }};transition:opacity 400ms ease;"></div>
   <aside class="m-drawer" aria-label="Menu" style="position:fixed;top:0;left:0;bottom:0;z-index:90;width:380px;display:flex;flex-direction:column;background:#FFFFFF;color:#2A2622;box-shadow:0 0 40px rgba(42,38,34,0.12);transform:translateX({{ drawerX }});transition:transform 500ms cubic-bezier(.2,.7,.2,1);">
     <div class="m-drawer-head" style="position:relative;flex-shrink:0;height:76px;display:grid;place-items:center;border-bottom:1.5px solid #7D7063;">
-      <img src="img/logos/mizu-black.png" alt="MIZU" style="height:30px;width:auto;">
+      <img src="img/logo/mizu-logo-h72.png" srcset="img/logo/mizu-logo-h72.png 2x, img/logo/mizu-logo-h108.png 3x" alt="MIZU" style="height:30px;width:auto;">
       <button type="button" aria-label="Fermer le menu" class="m-drawer-close" onClick="{{ closeMenu }}" style="position:absolute;top:0;left:100%;width:56px;height:56px;display:grid;place-items:center;border:0;background:#7D7063;color:#FFFFFF;cursor:pointer;" style-hover="background:#2A2622;">
         <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 2l16 16M18 2L2 18"></path></svg>
       </button>
