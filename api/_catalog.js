@@ -42,7 +42,7 @@ const relay = (resource, allowed) => async (req, res) => {
 
   const hit = mem.get(url);
   if (hit && Date.now() - hit.t < TTL) {
-    res.setHeader('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=300');
+    res.setHeader('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=86400');
     return res.status(200).json(hit.body);
   }
   try {
@@ -52,7 +52,7 @@ const relay = (resource, allowed) => async (req, res) => {
     const body = await r.json();
     if (mem.size > 200) mem.clear();
     mem.set(url, { t: Date.now(), body });
-    res.setHeader('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=300');
+    res.setHeader('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=86400');
     return res.status(200).json(body);
   } catch (e) {
     console.error('catalog', resource, e.message); // jamais d'en-têtes ni de clé dans les logs
