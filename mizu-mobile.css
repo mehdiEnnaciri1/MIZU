@@ -8,6 +8,11 @@
   --m-gutter:20px; --m-tap:44px;
 }
 
+/* LOGO — en-tête transparent sur photo : le logo noir officiel est rendu blanc pur par ce filtre. PROVISOIRE :
+   dès qu'une version blanche officielle existe, retirer la classe mz-logo-blanc (ce bloc et les 2 <img> concernés
+   dans MIZU-Header.dc.html et MIZU Accueil Desktop v2.dc.html) et pointer ces <img> vers le fichier blanc. */
+.mz-logo-blanc{filter:brightness(0) invert(1)}
+
 /* éléments réservés au mobile */
 .m-only{display:none}
 
