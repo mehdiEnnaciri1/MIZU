@@ -256,13 +256,15 @@ class Component extends DCLogic {
       stop: (e) => e.stopPropagation()
     };
   }
-  state = { img: 0, fin: 0, qty: 1, open: 0, added: false };
+  state = { img: 0, fin: 0, qty: 1, open: 0 };
   componentDidMount() {
     this.onReady = () => this.forceUpdate();
     window.addEventListener('mizu-ready', this.onReady);
+    this.onSel = () => this.forceUpdate();
+    window.addEventListener('mizu-sel', this.onSel);
     if (window.MIZU) this.forceUpdate();
   }
-  componentWillUnmount() { window.removeEventListener('mizu-ready', this.onReady); clearTimeout(this.t); }
+  componentWillUnmount() { window.removeEventListener('mizu-ready', this.onReady); window.removeEventListener('mizu-sel', this.onSel); clearTimeout(this.t); }
   renderVals() {
     const M = window.MIZU;
     if (!M) return { p: {}, gallery: [], finishes: [], panels: [], related: [] };
@@ -271,7 +273,8 @@ class Component extends DCLogic {
     const mFound = Object.values(M.maisons).find((m) => m.name === p.brand);
     const mKey = mFound ? mFound.key : '';
     const maison = mFound || { origin: 'MIZU', amb: [] }; // marque hors des 4 maisons (catalogue Odoo)
-    const { img, fin, qty, open, added } = this.state;
+    const { img, fin, qty, open } = this.state;
+    const added = M.sel().some((x) => x.id === p.id); // état réel de la Sélection (2e clic = retrait)
     // Ambiance propre à la fiche (mizu-ambiances.js, clé = id de la fiche) : 2e position, juste après la photo technique ; les ambiances de la marque suivent.
     const AMB = window.MIZU_AMB || {};
     const own = AMB[p.id] || AMB[M.param('id')];
@@ -334,7 +337,7 @@ class Component extends DCLogic {
       inc: () => this.setState({ qty: qty + 1 }),
       addLabel: added ? 'Ajouté à ma sélection ✓' : 'Ajouter à ma sélection',
       addBg: added ? '#7D7063' : '#2A2622',
-      add: () => { M.addSel(p.id, qty); this.setState({ added: true }); clearTimeout(this.t); this.t = setTimeout(() => this.setState({ added: false }), 2000); },
+      add: () => { if (added) M.setSel(M.sel().filter((x) => x.id !== p.id)); else M.addSel(p.id, qty); },
       quote: () => { M.addSel(p.id, qty); location.href = 'MIZU%20Selection.dc.html'; }
     };
   }

@@ -95,6 +95,12 @@ a:hover{color:#8C7B6B;}
             <dc-import name="MIZU-Carte" p="{{ p }}" height="380px" hint-size="100%,520px"></dc-import>
           </sc-for>
         </div>
+        <sc-if value="{{ autoMore }}" hint-placeholder-val="{{ false }}">
+          <div class="m-sentinel" role="status" aria-live="polite" style="display:flex;justify-content:center;align-items:center;gap:12px;margin-top:48px;min-height:48px;font-size:14px;color:#6B6258;">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#7D7063" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke-opacity="0.25"></circle><path d="M12 3a9 9 0 0 1 9 9"><animateTransform attributeName="transform" type="rotate" from="0 12 12" to="360 12 12" dur="0.8s" repeatCount="indefinite"></animateTransform></path></svg>
+            <span>Chargement des pièces…</span>
+          </div>
+        </sc-if>
         <sc-if value="{{ hasMore }}" hint-placeholder-val="{{ false }}">
           <div class="m-more" style="display:flex;justify-content:center;margin-top:64px;">
             <button type="button" onClick="{{ more }}" style="min-height:48px;padding:14px 28px;border-radius:999px;border:1.5px solid #2A2622;background:#FFFFFF;font-family:Jost, sans-serif;font-size:16px;font-weight:500;color:#2A2622;cursor:pointer;" style-hover="background:#2A2622;color:#FFFFFF;">{{ moreLabel }}</button>
@@ -113,13 +119,64 @@ a:hover{color:#8C7B6B;}
 </x-dc>
 <script type="text/x-dc" data-dc-script>
 class Component extends DCLogic {
-  state = { brand: null, cat: 'Tout', sort: 'Maison', limit: 24, q: '', sheet: false };
+  state = { brand: null, cat: 'Tout', sort: 'Maison', limit: 24, auto: 0, q: '', sheet: false };
+  // Défilement infini : les 24 pièces suivantes se chargent à l'approche du bas (IntersectionObserver), 5 fois au plus
+  // (AUTO_MAX) ; ensuite le bouton « Afficher plus » prend le relais pour que le pied de page reste atteignable.
+  // Retour depuis une fiche (bouton retour du navigateur) : filtres, nombre de pièces chargées et position sont restaurés (sessionStorage).
   componentDidMount() {
     this.onReady = () => this.forceUpdate();
     window.addEventListener('mizu-ready', this.onReady);
     if (window.MIZU) this.forceUpdate();
+    this.restoreFromFiche();
+    this.onScrollSave = () => { this.save(); this.pump(); };
+    window.addEventListener('scroll', this.onScrollSave, { passive: true });
+    window.addEventListener('pagehide', this.onScrollSave);
   }
-  componentWillUnmount() { window.removeEventListener('mizu-ready', this.onReady); document.body.style.overflow = ''; }
+  componentDidUpdate() { this.save(); this.watch(); }
+  componentWillUnmount() {
+    window.removeEventListener('mizu-ready', this.onReady); window.removeEventListener('scroll', this.onScrollSave); window.removeEventListener('pagehide', this.onScrollSave);
+    if (this.io) this.io.disconnect(); clearInterval(this.rt); document.body.style.overflow = '';
+  }
+  save() {
+    if (this.restoring) return;
+    try { const s = this.state; sessionStorage.setItem('mizu-cat', JSON.stringify({ brand: s.brand, cat: s.cat, sort: s.sort, limit: s.limit, auto: s.auto, q: s.q, y: Math.round(window.scrollY) })); } catch (e) {}
+  }
+  restoreFromFiche() {
+    let saved = null; try { saved = JSON.parse(sessionStorage.getItem('mizu-cat')); } catch (e) {}
+    const nav = (performance.getEntriesByType && performance.getEntriesByType('navigation')[0]) || {};
+    const fromFiche = /MIZU(%20| )Produit/.test(document.referrer || '');
+    if (!saved || !(nav.type === 'back_forward' || fromFiche)) return;
+    try { history.scrollRestoration = 'manual'; } catch (e) {}
+    this.restoring = true;
+    this.setState({ brand: saved.brand, cat: saved.cat, sort: saved.sort, limit: saved.limit, auto: saved.auto, q: saved.q });
+    // la liste peut arriver après (Odoo) : on retente jusqu'à ce que la page soit assez haute (8 s au plus)
+    let n = 0;
+    this.rt = setInterval(() => {
+      n++; window.scrollTo(0, saved.y);
+      if (Math.abs(window.scrollY - saved.y) < 4 || n > 55) { clearInterval(this.rt); this.restoring = false; this.save(); }
+    }, 150);
+  }
+  // Filet de sécurité : un saut de défilement très rapide (touche Fin) peut enjamber le repère sans que l'observateur ne signale rien.
+  pump() {
+    if (this.raf) return;
+    this.raf = requestAnimationFrame(() => {
+      this.raf = 0;
+      const el = document.querySelector('.m-sentinel'); const s = this.state;
+      if (!el || this.restoring || this.pending === s.limit || s.auto >= 5) return;
+      if (el.getBoundingClientRect().top < window.innerHeight + 500) { this.pending = s.limit; this.setState({ limit: s.limit + 24, auto: s.auto + 1 }); }
+    });
+  }
+  watch() {
+    const el = document.querySelector('.m-sentinel');
+    if (!el) { if (this.io) { this.io.disconnect(); this.io = null; } this.watched = null; return; }
+    if (typeof IntersectionObserver === 'undefined') { this.setState({ auto: 99 }); return; } // sans IntersectionObserver : bouton seul
+    if (!this.io) this.io = new IntersectionObserver((es) => {
+      if (this.restoring || !es.some((e) => e.isIntersecting)) return;
+      const s = this.state; if (s.auto < 5 && this.pending !== s.limit) { this.pending = s.limit; this.setState({ limit: s.limit + 24, auto: s.auto + 1 }); }
+    }, { rootMargin: '0px 0px 500px 0px' });
+    // ré-observer après chaque chargement : observe() redonne l'état courant, donc on enchaîne si le bas est encore proche
+    if (this.watched !== this.state.limit || this.watchedEl !== el) { this.io.disconnect(); this.io.observe(el); this.watched = this.state.limit; this.watchedEl = el; }
+  }
   setSheet(open) {
     this.setState({ sheet: open });
     document.body.style.overflow = open ? 'hidden' : '';
@@ -145,7 +202,7 @@ class Component extends DCLogic {
       n: label === 'Tout' ? P.length : P.filter((p) => p.brand === label).length,
       fw: on(label, brand) ? 600 : 400, ink: on(label, brand) ? '#2A2622' : '#5A4E42', dot: on(label, brand) ? '#2A2622' : 'transparent',
       pressed: on(label, brand) ? 'true' : 'false',
-      select: () => this.setState({ brand: label, cat: 'Tout', limit: 24 })
+      select: () => this.setState({ brand: label, cat: 'Tout', limit: 24, auto: 0 })
     }));
     const cc = {}; byBrand.forEach((p) => { cc[p.cat] = (cc[p.cat] || 0) + 1; });
     const catList = ['Tout', ...Object.keys(cc).sort((a, b) => cc[b] - cc[a])];
@@ -154,7 +211,7 @@ class Component extends DCLogic {
       n: label === 'Tout' ? byBrand.length : byBrand.filter((p) => p.cat === label).length,
       fw: on(label, cat) ? 600 : 400, ink: on(label, cat) ? '#2A2622' : '#5A4E42', dot: on(label, cat) ? '#2A2622' : 'transparent',
       pressed: on(label, cat) ? 'true' : 'false',
-      select: () => this.setState({ cat: label, limit: 24 })
+      select: () => this.setState({ cat: label, limit: 24, auto: 0 })
     }));
     const catChips = cats.slice(0, 9);
     const sorts = ['Maison', 'Catégorie', 'Nom'].map((label) => ({ label, line: label === sort ? '#2A2622' : '#E4DED6', select: () => this.setState({ sort: label }) }));
@@ -169,15 +226,16 @@ class Component extends DCLogic {
       sortMaison: sort === 'Maison', sortCat: sort === 'Catégorie', sortNom: sort === 'Nom',
       apiDown: M.catalogStatus && M.catalogStatus() === 'error',
       items: items.slice(0, limit),
-      hasMore: total > limit,
+      autoMore: total > limit && this.state.auto < 5,
+      hasMore: total > limit && this.state.auto >= 5,
       moreLabel: 'Afficher plus (' + Math.min(total, limit) + ' / ' + total + ')',
       more: () => this.setState({ limit: limit + 24 }),
       q,
-      setQ: (e) => this.setState({ q: e.target.value, limit: 24 }),
+      setQ: (e) => this.setState({ q: e.target.value, limit: 24, auto: 0 }),
       empty: items.length === 0,
       countLabel: items.length + (items.length > 1 ? ' pièces' : ' pièce'),
       hasFilter: brand !== 'Tout' || cat !== 'Tout',
-      reset: () => this.setState({ brand: 'Tout', cat: 'Tout', q: '', limit: 24 })
+      reset: () => this.setState({ brand: 'Tout', cat: 'Tout', q: '', limit: 24, auto: 0 })
     };
   }
 }

@@ -73,7 +73,7 @@ a:hover{color:#8C7B6B;}
             </div>
             <div class="m-feat-btns" style="display:flex;gap:14px;">
               <a href="MIZU%20Produit.dc.html?id={{ f.qid }}" style="display:inline-flex;align-items:center;gap:12px;min-height:48px;padding:16px 28px;border-radius:999px;background:#2A2622;color:#FFFFFF;font-size:16px;line-height:20px;font-weight:500;" style-hover="background:#7D7063;color:#FFFFFF;">Voir la fiche →</a>
-              <button type="button" onClick="{{ f.add }}" style="display:inline-flex;align-items:center;min-height:48px;padding:14.5px 26.5px;border-radius:999px;border:1.5px solid #2A2622;background:#FFFFFF;color:#2A2622;font-family:Jost, sans-serif;font-size:16px;font-weight:500;cursor:pointer;" style-hover="background:#2A2622;color:#FFFFFF;">Ajouter à ma sélection</button>
+              <button type="button" onClick="{{ f.add }}" style="display:inline-flex;align-items:center;min-height:48px;padding:14.5px 26.5px;border-radius:999px;border:1.5px solid #2A2622;background:#FFFFFF;color:#2A2622;font-family:Jost, sans-serif;font-size:16px;font-weight:500;cursor:pointer;" style-hover="background:#2A2622;color:#FFFFFF;">{{ f.addLabel }}</button>
             </div>
           </div>
         </div>
@@ -123,14 +123,18 @@ a:hover{color:#8C7B6B;}
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props="{&quot;maison&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;toto&quot;,&quot;bagnodesign&quot;,&quot;jeeo&quot;,&quot;carimali&quot;],&quot;default&quot;:&quot;toto&quot;,&quot;tsType&quot;:&quot;'toto'|'bagnodesign'|'jeeo'|'carimali'&quot;}}">
+const inSel = (id) => !!(window.MIZU && id && window.MIZU.sel().some((x) => x.id === id));
+const toggleSel = (id, qty) => { const M = window.MIZU; if (!M || !id) return; if (inSel(id)) M.setSel(M.sel().filter((x) => x.id !== id)); else M.addSel(id, qty); };
 class Component extends DCLogic {
   state = { key: null, cat: 'Tout' };
   componentDidMount() {
     this.onReady = () => this.forceUpdate();
     window.addEventListener('mizu-ready', this.onReady);
+    this.onSel = () => this.forceUpdate();
+    window.addEventListener('mizu-sel', this.onSel);
     if (window.MIZU) this.forceUpdate();
   }
-  componentWillUnmount() { window.removeEventListener('mizu-ready', this.onReady); }
+  componentWillUnmount() { window.removeEventListener('mizu-ready', this.onReady); window.removeEventListener('mizu-sel', this.onSel); }
   renderVals() {
     const M = window.MIZU;
     const fallback = this.props.maison ?? 'toto';
@@ -148,7 +152,7 @@ class Component extends DCLogic {
     const features = m.feature.map((id, i) => {
       const p = M.byId(id);
       const left = i % 2 === 0;
-      return { ...p, imgCol: left ? '1 / span 6' : '7 / span 6', txtCol: left ? '8 / span 5' : '1 / span 5', frameL: left ? '-32px' : '48px', frameR: left ? '48px' : '-32px', add: () => M.addSel(p.id) };
+      return { ...p, imgCol: left ? '1 / span 6' : '7 / span 6', txtCol: left ? '8 / span 5' : '1 / span 5', frameL: left ? '-32px' : '48px', frameR: left ? '48px' : '-32px', addLabel: inSel(p.id) ? 'Ajouté à ma sélection ✓' : 'Ajouter à ma sélection', add: () => toggleSel(p.id) };
     });
     const cats = ['Tout', ...m.cats].map((label) => ({
       label, bg: label === cat ? '#2A2622' : '#FFFFFF', ink: label === cat ? '#FFFFFF' : '#2A2622', line: label === cat ? '#2A2622' : '#E4DED6',
