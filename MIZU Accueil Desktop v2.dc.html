@@ -18,8 +18,8 @@ a{color:inherit;text-decoration:none;}
 a:hover{color:#8C7B6B;}
 input::placeholder{color:#8C7B6B;}
 </style>
-<script>window.MIZU_LITE = 1;</script>
 <script src="mizu-data.js"></script>
+<script src="mizu-ambiances.js"></script>
 <script src="mizu-i18n.js"></script>
 </helmet>
 
@@ -288,7 +288,7 @@ input::placeholder{color:#8C7B6B;}
         <sc-for list="{{ products }}" as="p" hint-placeholder-count="8">
           <div style="display:flex;flex-direction:column;">
             <a class="m-card-img" href="MIZU%20Produit.dc.html?id={{ p.id }}" style="position:relative;display:block;height:340px;border-radius:16px;background:#F3F1EE;overflow:hidden;transition:background-color .3s ease;" style-hover="background:#ECE7E0;">
-              <img src="{{ p.img }}" alt="{{ p.name }}" style="position:absolute;inset:36px;width:calc(100% - 72px);height:calc(100% - 72px);object-fit:contain;mix-blend-mode:multiply;transform:scale({{ p.zoom }});">
+              <img src="{{ p.img }}" alt="{{ p.alt }}" loading="lazy" decoding="async" style="position:absolute;inset:{{ p.inset }};width:{{ p.box }};height:{{ p.box }};object-fit:contain;mix-blend-mode:{{ p.blend }};transform:scale({{ p.zoom }});">
               <span class="m-card-badge" style="position:absolute;top:14px;right:14px;padding:6px 12px;border-radius:999px;background:#FFFFFF;font-size:11px;font-weight:600;letter-spacing:0.08em;">{{ p.brand }}</span>
             </a>
             <h3 class="m-card-title" style="margin:20px 0 6px;font-size:18px;font-weight:600;line-height:1.3;">{{ p.name }}</h3>
@@ -572,7 +572,31 @@ class Component extends DCLogic {
     ];
     // Nouveautés : Odoo (sort=-updated_at, 8 pièces) ; liste locale ci-dessus si Odoo n'est pas disponible.
     const live = window.MIZU && window.MIZU.newest ? window.MIZU.newest(brand).map((p) => ({ id: p.qid || p.id, brand: p.brand, name: p.name, cat: p.onRequest ? p.cat + ' · Sur demande' : p.cat, ref: p.ref, img: p.img, zoom: p.zoom })) : [];
-    const products = live.length ? live : (brand === 'Tout' ? all.slice(0, 8) : all.filter((p) => p.brand === brand));
+    const rest = live.length ? live : (brand === 'Tout' ? all.slice(0, 8) : all.filter((p) => p.brand === brand));
+    // Nouveautés : les fiches de mizu-ambiances.js (id -> image d'ambiance) passent en premier, les nouveautés Odoo suivent.
+    // Une fiche non chargée (API lente ou injoignable) est sautée : pas de carte vide. Les 7 du 2e lot s'ajouteront seules avec le fichier.
+    const NOUV_AMBIANCE = true; // true : image d'ambiance (contain, produit entier) ; false : photo technique du produit
+    const AMB = window.MIZU_AMB || {};
+    const EQ = { B552E: 'BIDS15', '701-0042': 'DSS19', '700-6902': 'PDM37', '701-0012': 'PPP44', '701-0062': 'PS11' }; // id de la fiche -> référence Odoo (la page Accueil ne charge pas le catalogue statique)
+    const Mm = window.MIZU;
+    const pool = Mm ? Mm.all() : [];
+    const ak = (Mm ? Mm.catalogStatus() : '') + ':' + pool.length;
+    if (this.ambKey !== ak) {
+      this.ambKey = ak;
+      this.ambList = Object.keys(AMB).map((k) => { const p = pool.find((x) => x.odoo && (x.ref === k || x.ref === EQ[k])); return p ? { k, p } : null; }).filter(Boolean);
+    }
+    const toCard = ({ k, p }) => ({ id: k, brand: p.brand, name: p.name, cat: p.onRequest ? p.cat + ' · Sur demande' : p.cat, ref: p.ref,
+      img: NOUV_AMBIANCE ? 'img/produits-ambiance/' + AMB[k].f : p.img, zoom: NOUV_AMBIANCE ? 1 : p.zoom,
+      alt: NOUV_AMBIANCE ? AMB[k].alt : p.name, inset: NOUV_AMBIANCE ? '0px' : '36px', box: NOUV_AMBIANCE ? '100%' : 'calc(100% - 72px)', blend: NOUV_AMBIANCE ? 'normal' : 'multiply' });
+    const ambT = (this.ambList || []).filter((x) => x.p.brand === 'TOTO'), ambJ = (this.ambList || []).filter((x) => x.p.brand === 'JEE-O');
+    let ambSel = [];
+    if (brand === 'TOTO') ambSel = ambT;
+    else if (brand === 'JEE-O') ambSel = ambJ;
+    else if (brand === 'Tout') { // alterne TOTO / JEE-O, puis la suite de la marque la plus longue
+      for (let i = 0; i < Math.max(ambT.length, ambJ.length); i++) { if (ambT[i]) ambSel.push(ambT[i]); if (ambJ[i]) ambSel.push(ambJ[i]); }
+    }
+    const seen = new Set(ambSel.map((x) => x.p.ref));
+    const products = ambSel.map(toCard).concat(rest.filter((c) => !seen.has(c.ref)).map((c) => ({ alt: c.name, inset: '36px', box: 'calc(100% - 72px)', blend: 'multiply', ...c })));
     const VIDEOS = [
       { id: '0RlPubkqVlE', title: 'Actilight - TOTO', img: 'img/video/actilight.webp' },
       { id: '_TSVQLYfEDs', title: 'Hybrid Ecology - WASHLET TOTO', img: 'img/video/hybrid-ecology.webp' },
