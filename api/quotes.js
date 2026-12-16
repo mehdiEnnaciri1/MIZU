@@ -1,6 +1,9 @@
 // /api/quotes
 //   GET  ?lang=fr_FR : activités du formulaire (lues côté serveur dans Odoo, cache 60 s ; [] si Odoo indisponible ou interrupteur éteint)
 //   POST             : demande de devis. Ordre : anti-spam -> validation -> sauvegarde Supabase -> envoi Odoo (si ODOO_QUOTES_ENABLED=true).
+//   POST {appointment:true} : demande de rendez-vous showroom (formulaire « Showroom & rendez-vous »), MÊME chemin et mêmes protections :
+//     sans lignes de produits, showroom=true, description « [Rendez-vous showroom] … ». Sauvegardée dans `quotes` (statuts odoo_status, limites)
+//     ET dans la table `appointments` (c'est elle que l'Admin lit pour la liste des rendez-vous : rien à changer côté Admin).
 // Réponses POST : 200 {ok:true, odoo:'sent'|'queued'} | 400 {ok:false, error:'invalid', fields:{champ:message}} | 429 {ok:false, error:'rate'} | 500 {ok:false}
 // Journaux : statuts et identifiants uniquement, jamais la clé ni de données personnelles.
 const crypto = require('crypto');
@@ -33,6 +36,29 @@ function validate(b) {
       profile: pro ? 'pro' : 'particulier', job: pro ? (clean(b.job, 60) || '') : '', activity_id: pro && aid > 0 ? aid : null,
       delay: DELAYS.includes(b.delay) ? b.delay : '', wants_visit: !!b.wants_visit, notes: clean(b.notes, 3000) || '', items
     }
+  };
+}
+
+// Rendez-vous showroom : validation, puis { q } (même forme qu'un devis, sans articles) + { appt } (ligne de la table appointments).
+const APPT_TAG = '[Rendez-vous showroom]';
+function validateAppt(b) {
+  const fields = {};
+  const name = clean(b.name, 128);
+  if (!name || name.length < 2) fields.name = 'Champ obligatoire.';
+  if (!okEmail(b.email)) fields.email = 'Adresse e-mail invalide.';
+  const phone = clean(b.phone, 64) || '';
+  if (phone.length < 6) fields.phone = 'Champ obligatoire.';
+  const slot = clean(b.slot_label, 120);
+  if (!slot) fields.slot = 'Champ obligatoire.';
+  if (Object.keys(fields).length) return { fields };
+  const company = clean(b.company, 128) || '', city = clean(b.city, 128) || '', project = clean(b.project, 3000) || '', kind = clean(b.kind, 60) || '';
+  const brands = (Array.isArray(b.brands) ? b.brands : []).slice(0, 5).map((x) => clean(x, 40)).filter(Boolean);
+  const day = /^\d{4}-\d{2}-\d{2}$/.test(b.slot_date || '') ? b.slot_date : '', hour = /^\d{2}:\d{2}$/.test(b.slot_time || '') ? b.slot_time : '';
+  const when = day ? day + (hour ? ' à ' + hour : '') : slot;
+  const notes = [APPT_TAG, 'Date et heure souhaitées : ' + when, kind && 'Type de rendez-vous : ' + kind, city && 'Ville : ' + city, brands.length && 'Maisons : ' + brands.join(', '), project && 'Message : ' + project].filter(Boolean).join('\n');
+  return {
+    q: { name, email: b.email.trim().toLowerCase(), phone, company, city, profile: company ? 'pro' : 'particulier', job: '', activity_id: null, delay: '', wants_visit: true, notes, items: [] },
+    appt: { kind: kind || null, slot_label: slot, brands, name, email: b.email.trim().toLowerCase(), phone, city: city || null, project: project || null }
   };
 }
 
@@ -83,7 +109,8 @@ async function handlePost(req, res) {
   const b = parse(req);
   if (b.website) return res.status(200).json({ ok: true }); // champ piège : faux succès
   if (!(typeof b.elapsed_ms === 'number' && b.elapsed_ms >= MIN_FILL_MS)) return res.status(200).json({ ok: true }); // rempli trop vite : faux succès
-  const v = validate(b);
+  const isAppt = b.appointment === true;
+  const v = isAppt ? validateAppt(b) : validate(b);
   if (v.fields) return res.status(400).json({ ok: false, error: 'invalid', fields: v.fields });
   const q = v.q;
   if (!(await captchaOk(b.cf_token, req))) return res.status(400).json({ ok: false, error: 'captcha' });
@@ -101,12 +128,19 @@ async function handlePost(req, res) {
     id = j && j[0] && j[0].id;
   } catch (e) { console.error('quotes save', e.message); return res.status(500).json({ ok: false }); }
 
+  // Rendez-vous : copie dans la table actuelle des rendez-vous (lue par l'Admin). Échec journalisé seulement : la ligne `quotes` est déjà sauvegardée.
+  if (isAppt) {
+    try { const r = await sb('POST', 'appointments', v.appt, { Prefer: 'return=minimal' }); if (!r.ok) console.error('appointments save', r.status); }
+    catch (e) { console.error('appointments save', e.message); }
+  }
+
   if (!on) return res.status(200).json({ ok: true, odoo: 'queued' });
 
-  const ids = await odoo.resolveIds(q.items);
+  const ids = isAppt ? [] : await odoo.resolveIds(q.items);
   let out = await odoo.post(odoo.buildPayload(q, ids, true));
   // Seules les lignes d'articles sont refusées : on renvoie la demande avec les articles dans la description.
-  if (out.kind === 'invalid' && Object.keys(out.fields).length && Object.keys(out.fields).every((k) => odoo.formField(k) === 'lines')) out = await odoo.post(odoo.buildPayload(q, ids, false));
+  // (Rendez-vous : pas d'articles, donc pas de second essai — un refus des lignes vides est signalé tel quel, statut rejected.)
+  if (!isAppt && out.kind === 'invalid' && Object.keys(out.fields).length && Object.keys(out.fields).every((k) => odoo.formField(k) === 'lines')) out = await odoo.post(odoo.buildPayload(q, ids, false));
 
   if (out.kind === 'ok') {
     if (id) await patch(id, { odoo_status: 'sent', odoo_id: out.id });
@@ -115,7 +149,7 @@ async function handlePost(req, res) {
   }
   if (out.kind === 'invalid') {
     const fields = {};
-    Object.keys(out.fields).forEach((k) => { const f = odoo.formField(k); const m = String(out.fields[k]); fields[f] = KNOWN_MSG.includes(m) ? m : 'Valeur invalide.'; });
+    Object.keys(out.fields).forEach((k) => { let f = odoo.formField(k); if (isAppt && f === 'notes') f = 'project'; const m = String(out.fields[k]); fields[f] = KNOWN_MSG.includes(m) ? m : 'Valeur invalide.'; });
     if (id) await patch(id, { odoo_status: 'rejected', odoo_error: Object.keys(out.fields).join(',').slice(0, 200) });
     return res.status(400).json({ ok: false, error: 'invalid', fields });
   }
