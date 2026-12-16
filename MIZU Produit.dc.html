@@ -18,6 +18,7 @@ a:hover{color:#8C7B6B;}
 </style>
 <script src="mizu-data.js"></script>
 <script src="mizu-catalogue.js"></script>
+<script src="mizu-ambiances.js"></script>
 <script src="mizu-docs.js"></script>
 <script src="mizu-i18n.js"></script>
 </helmet>
@@ -31,7 +32,7 @@ a:hover{color:#8C7B6B;}
         <div style="display:flex;flex-direction:column;gap:16px;">
           <div class="m-gal-main" style="position:relative;height:680px;border-radius:24px;background:#F3F1EE;overflow:hidden;">
             <sc-for list="{{ gallery }}" as="g" hint-placeholder-count="1">
-              <img class="{{ g.cls }}" src="{{ g.src }}" alt="{{ p.name }}" style="position:absolute;inset:{{ g.inset }};width:{{ g.w }};height:{{ g.h }};object-fit:{{ g.fit }};mix-blend-mode:{{ g.blend }};transform:scale({{ g.zoom }});opacity:{{ g.op }};transition:opacity 500ms ease;">
+              <img class="{{ g.cls }}" src="{{ g.src }}" alt="{{ g.alt }}" style="position:absolute;inset:{{ g.inset }};width:{{ g.w }};height:{{ g.h }};object-fit:{{ g.fit }};mix-blend-mode:{{ g.blend }};transform:scale({{ g.zoom }});opacity:{{ g.op }};transition:opacity 500ms ease;">
             </sc-for>
             <sc-if value="{{ spriteOn }}" hint-placeholder-val="{{ false }}"><div role="img" aria-label="{{ p.name }}" style="position:absolute;top:50%;left:50%;height:calc(100% - 160px);max-width:calc(100% - 160px);aspect-ratio:1;transform:translate(-50%,-50%);background-image:url({{ p.sprite.url }});background-size:{{ p.sprite.size }};background-position:{{ p.sprite.pos }};mix-blend-mode:multiply;"></div></sc-if>
             <span style="position:absolute;top:20px;left:20px;padding:8px 14px;border-radius:999px;background:#FFFFFF;font-size:12px;font-weight:600;letter-spacing:0.08em;">{{ p.brand }}</span>
@@ -268,15 +269,19 @@ class Component extends DCLogic {
     const mKey = mFound ? mFound.key : '';
     const maison = mFound || { origin: 'MIZU', amb: [] }; // marque hors des 4 maisons (catalogue Odoo)
     const { img, fin, qty, open, added } = this.state;
-    const srcs = [{ src: p.imgLg || p.img, prod: true }, ...maison.amb.map((s) => ({ src: s, prod: false }))];
+    // Ambiance propre à la fiche (mizu-ambiances.js, clé = id de la fiche) : 2e position, juste après la photo technique ; les ambiances de la marque suivent.
+    const AMB = window.MIZU_AMB || {};
+    const own = AMB[p.id] || AMB[M.param('id')];
+    const srcs = [{ src: p.imgLg || p.img, prod: true }, ...(own ? [{ src: 'img/produits-ambiance/' + own.f, prod: false, own: true, alt: own.alt }] : []), ...maison.amb.map((s) => ({ src: s, prod: false }))];
     const gallery = srcs.map((g, i) => ({
       src: g.src,
+      alt: g.own ? g.alt : p.name,
       isSprite: g.prod && !!p.sprite,
       tOp: g.prod && p.sprite ? 0 : 1,
       cls: g.prod ? 'm-gprod' : '',
       inset: g.prod ? '80px' : '0px', w: g.prod ? 'calc(100% - 160px)' : '100%', h: g.prod ? 'calc(100% - 160px)' : '100%',
       tInset: g.prod ? '14px' : '0px', tW: g.prod ? 'calc(100% - 28px)' : '100%', tH: g.prod ? 'calc(100% - 28px)' : '100%',
-      fit: g.prod ? 'contain' : 'cover', blend: g.prod ? 'multiply' : 'normal', zoom: g.prod ? p.zoom : 1,
+      fit: g.prod || g.own ? 'contain' : 'cover', blend: g.prod ? 'multiply' : 'normal', zoom: g.prod ? p.zoom : 1,
       op: i === img && !(g.prod && p.sprite) ? 1 : 0, line: i === img ? '#2A2622' : 'transparent',
       select: () => this.setState({ img: i })
     }));
