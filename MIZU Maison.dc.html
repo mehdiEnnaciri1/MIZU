@@ -18,6 +18,21 @@ html,body{margin:0;padding:0;background:#FFFFFF;}
 *{box-sizing:border-box;}
 a{color:inherit;text-decoration:none;}
 a:hover{color:#8C7B6B;}
+/* ANIMATIONS (mêmes durées et courbes que l'Accueil : 900/1100 ms, cubic-bezier(.2,.7,.2,1), zoom 1.04 en 1400 ms). transform et opacity uniquement.
+   Rien n'est masqué tant que le script n'a pas posé la classe .mz-anim sur <html> : sans JavaScript (ou avec « moins d'animations »), tout reste visible. */
+@keyframes mzrise{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+@keyframes mzkb{from{transform:scale(1)}to{transform:scale(1.07)}}
+.mz-kb{transform-origin:50% 50%;animation:mzkb 16s cubic-bezier(.2,.7,.2,1) both;will-change:transform}
+.mz-h1,.mz-h2,.mz-h3,.mz-h4{animation:mzrise 1100ms cubic-bezier(.2,.7,.2,1) both}
+.mz-h1{animation-delay:150ms}.mz-h2{animation-delay:350ms}.mz-h3{animation-delay:550ms}.mz-h4{animation-delay:750ms}
+.mz-anim [data-reveal]:not(.mz-in){opacity:0;transform:translateY(28px)}
+.mz-anim [data-reveal="fade"]:not(.mz-in){transform:none}
+.mz-anim [data-reveal]{transition:opacity 900ms ease,transform 1100ms cubic-bezier(.2,.7,.2,1)}
+.mz-anim [data-stag="wait"]>*{opacity:0;transform:translateY(24px)}
+.mz-anim [data-stag="go"]>*{opacity:1;transform:none;transition:opacity 800ms ease var(--mzd,0ms),transform 1000ms cubic-bezier(.2,.7,.2,1) var(--mzd,0ms)}
+.mz-zoom img{transition:transform 1400ms cubic-bezier(.2,.7,.2,1)}
+@media (hover:hover) and (pointer:fine) and (min-width:900px){.mz-zoom:hover img{transform:scale(1.04)}}
+@media (prefers-reduced-motion:reduce){.mz-kb,.mz-h1,.mz-h2,.mz-h3,.mz-h4{animation:none !important}.mz-anim [data-reveal],.mz-anim [data-stag]>*{opacity:1 !important;transform:none !important;transition:none !important}.mz-zoom img{transition:none}.mz-zoom:hover img{transform:none !important}}
 </style>
 <script src="mizu-data.js"></script>
 <script src="mizu-catalogue.js"></script>
@@ -27,16 +42,16 @@ a:hover{color:#8C7B6B;}
   <dc-import name="MIZU-Header" variant="hero" hint-size="100%,0px"></dc-import>
 
   <section class="m-hero m-mhero" data-screen-label="Hero Maison" style="position:relative;height:100vh;min-height:720px;overflow:hidden;background:#2A2622;">
-    <picture style="display:contents"><source media="(max-width: 767px)" srcset="{{ heroMob }}"><img src="{{ heroSrc }}" width="2880" height="1800" alt="{{ heroAlt }}" loading="lazy" decoding="async" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:{{ m.pos }};"></picture>
+    <picture style="display:contents"><source media="(max-width: 767px)" srcset="{{ heroMob }}"><img src="{{ heroSrc }}" width="2880" height="1800" alt="{{ heroAlt }}" loading="lazy" decoding="async" class="mz-kb" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:{{ m.pos }};"></picture>
     <div class="m-hero-shade" style="position:absolute;inset:0;background:linear-gradient(90deg, rgba(42,38,34,0.7) 0%, rgba(42,38,34,0.3) 55%, rgba(42,38,34,0.15) 100%);"></div>
     <div class="m-hero-pos" style="position:absolute;left:0;right:0;bottom:clamp(64px, 11vh, 120px);">
       <div class="m-hero-in" style="max-width:1440px;margin:0 auto;padding:0 72px;display:flex;justify-content:space-between;align-items:flex-end;color:#FFFFFF;">
         <div style="max-width:760px;">
-          <p style="margin:0 0 24px;display:flex;align-items:center;gap:20px;font-size:13px;letter-spacing:0.4em;text-transform:uppercase;font-weight:500;"><span style="width:56px;height:1px;background:#FFFFFF;"></span>{{ m.num }} · {{ m.origin }} <span style="font-family:'Noto Sans JP', sans-serif;letter-spacing:0.2em;">{{ m.jp }}</span></p>
-          <h1 style="margin:0;"><img src="{{ logoSrc }}" alt="{{ m.name }}" style="height:{{ m.logoH }};width:auto;display:block;"></h1>
-          <p style="margin:28px 0 0;max-width:480px;font-size:17px;line-height:1.9;font-weight:300;">{{ m.tagline }}</p>
+          <p class="mz-h1" style="margin:0 0 24px;display:flex;align-items:center;gap:20px;font-size:13px;letter-spacing:0.4em;text-transform:uppercase;font-weight:500;"><span style="width:56px;height:1px;background:#FFFFFF;"></span>{{ m.num }} · {{ m.origin }} <span style="font-family:'Noto Sans JP', sans-serif;letter-spacing:0.2em;">{{ m.jp }}</span></p>
+          <h1 class="mz-h2" style="margin:0;"><img src="{{ logoSrc }}" alt="{{ m.name }}" style="height:{{ m.logoH }};width:auto;display:block;"></h1>
+          <p class="mz-h3" style="margin:28px 0 0;max-width:480px;font-size:17px;line-height:1.9;font-weight:300;">{{ m.tagline }}</p>
         </div>
-        <div class="m-mtabs" style="display:flex;flex-direction:column;gap:14px;align-items:flex-end;">
+        <div class="m-mtabs mz-h4" style="display:flex;flex-direction:column;gap:14px;align-items:flex-end;">
           <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="3">
             <button type="button" aria-pressed="{{ t.cur }}" onClick="{{ t.go }}" style="background:none;border:0;padding:4px 0;font-family:Jost, sans-serif;font-size:14px;font-weight:500;letter-spacing:0.16em;color:#FFFFFF;opacity:{{ t.op }};border-bottom:1px solid {{ t.line }};cursor:pointer;" style-hover="opacity:1;">{{ t.name }}</button>
           </sc-for>
@@ -46,7 +61,7 @@ a:hover{color:#8C7B6B;}
   </section>
 
   <section class="m-intro" data-screen-label="Introduction" style="padding:144px 0 120px;">
-    <div style="max-width:880px;margin:0 auto;padding:0 72px;display:flex;flex-direction:column;align-items:center;gap:20px;text-align:center;">
+    <div data-reveal="1" style="max-width:880px;margin:0 auto;padding:0 72px;display:flex;flex-direction:column;align-items:center;gap:20px;text-align:center;">
       <p style="margin:0;font-size:13px;letter-spacing:0.2em;text-transform:uppercase;font-weight:500;color:#8C7B6B;">La maison</p>
       <h2 style="margin:0;font-family:Jost, sans-serif;font-weight:500;font-size:36px;line-height:1.2;letter-spacing:0.02em;text-transform:uppercase;color:#0A0A0A;">L’univers {{ m.name }}<span style="text-transform:none;">{{ suffix }}</span></h2>
       <p style="margin:8px 0 0;font-size:17px;line-height:1.9;font-weight:300;color:#5A4E42;text-wrap:pretty;">{{ m.intro }}</p>
@@ -56,7 +71,7 @@ a:hover{color:#8C7B6B;}
   <section class="m-feats" data-screen-label="Pièces signature" style="padding:0 0 144px;">
     <div class="m-feats-in" style="max-width:1440px;margin:0 auto;padding:0 72px;display:flex;flex-direction:column;gap:120px;">
       <sc-for list="{{ features }}" as="f" hint-placeholder-count="2">
-        <div class="m-feat" style="display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:24px;align-items:center;">
+        <div class="m-feat" data-reveal="1" style="display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:24px;align-items:center;">
           <div class="m-feat-img" style="grid-column:{{ f.imgCol }};grid-row:1;position:relative;height:600px;">
             <div style="position:absolute;inset:48px {{ f.frameR }} -32px {{ f.frameL }};border:1px solid #B8986A;border-radius:20px;"></div>
             <div style="position:absolute;inset:0;border-radius:20px;background:#F3F1EE;overflow:hidden;">
@@ -83,13 +98,13 @@ a:hover{color:#8C7B6B;}
 
   <section class="m-amb" data-screen-label="Ambiances" style="display:grid;grid-template-columns:1fr 1fr;height:72vh;min-height:560px;">
     <sc-for list="{{ amb }}" as="a" hint-placeholder-count="2">
-      <div style="position:relative;overflow:hidden;background:#ECE7E0;"><img src="{{ a.src }}" width="1440" height="1296" alt="{{ a.alt }}" loading="lazy" decoding="async" style="width:100%;height:100%;object-fit:cover;"></div>
+      <div class="mz-zoom" data-reveal="fade" style="position:relative;overflow:hidden;background:#ECE7E0;"><img src="{{ a.src }}" width="1440" height="1296" alt="{{ a.alt }}" loading="lazy" decoding="async" style="width:100%;height:100%;object-fit:cover;"></div>
     </sc-for>
   </section>
 
   <section class="m-coll" data-screen-label="Collection" style="padding:144px 0 160px;">
     <div style="max-width:1440px;margin:0 auto;padding:0 72px;">
-      <div class="m-sechead" style="display:flex;flex-direction:column;align-items:center;gap:32px;margin-bottom:56px;">
+      <div class="m-sechead" data-reveal="1" style="display:flex;flex-direction:column;align-items:center;gap:32px;margin-bottom:56px;">
         <h2 style="margin:0;font-family:Jost, sans-serif;font-weight:500;font-size:36px;line-height:1.1;letter-spacing:0.02em;text-transform:uppercase;color:#0A0A0A;text-align:center;">La collection {{ m.name }}</h2>
         <div class="m-chips" style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
           <sc-for list="{{ cats }}" as="c" hint-placeholder-count="4">
@@ -97,7 +112,7 @@ a:hover{color:#8C7B6B;}
           </sc-for>
         </div>
       </div>
-      <div class="m-cards" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));column-gap:24px;row-gap:48px;">
+      <div class="m-cards" data-stag-host="1" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));column-gap:24px;row-gap:48px;">
         <sc-for list="{{ items }}" as="p" hint-placeholder-count="4">
           <dc-import name="MIZU-Carte" p="{{ p }}" hint-size="100%,480px"></dc-import>
         </sc-for>
@@ -109,7 +124,7 @@ a:hover{color:#8C7B6B;}
   </section>
 
   <section class="m-callsec" data-screen-label="Bandeau d'appel" style="background:#F5F1EC;">
-    <div style="max-width:1440px;margin:0 auto;padding:128px 72px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:16px;">
+    <div data-reveal="1" style="max-width:1440px;margin:0 auto;padding:128px 72px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:16px;">
       <h2 style="margin:0;font-family:Jost, sans-serif;font-weight:500;font-size:36px;line-height:1.2;letter-spacing:0.02em;text-transform:uppercase;color:#0A0A0A;">Composer votre salle de bain {{ m.name }}</h2>
       <p style="margin:0;max-width:560px;font-size:16px;line-height:1.7;font-weight:300;color:#5A4E42;text-wrap:pretty;">Au showroom de Casablanca ou sur votre chantier, nous composons avec vous chaque détail, du choix des pièces à leur installation.</p>
       <div class="m-call-btns" style="display:flex;gap:14px;margin-top:24px;">
@@ -133,8 +148,38 @@ class Component extends DCLogic {
     this.onSel = () => this.forceUpdate();
     window.addEventListener('mizu-sel', this.onSel);
     if (window.MIZU) this.forceUpdate();
+    this.scan();
   }
-  componentWillUnmount() { window.removeEventListener('mizu-ready', this.onReady); window.removeEventListener('mizu-sel', this.onSel); }
+  componentDidUpdate() { this.scan(); }
+  componentWillUnmount() { window.removeEventListener('mizu-ready', this.onReady); window.removeEventListener('mizu-sel', this.onSel); if (this.io) this.io.disconnect(); clearTimeout(this.tg); }
+  // Apparitions au défilement (une seule fois par élément). Sans IntersectionObserver ou avec « moins d'animations » : rien n'est masqué.
+  // Grille de pièces : cartes décalées au premier affichage seulement ; ensuite la grille passe à « done » et plus aucune règle ne s'applique,
+  // donc une carte ajoutée ou revenant à l'écran (filtre, défilement infini, virtualisation) n'est jamais ré-animée.
+  scan() {
+    try {
+      if (!('IntersectionObserver' in window) || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+      const de = document.documentElement; de.classList.add('mz-anim');
+      if (!this.io) this.io = new IntersectionObserver((es) => {
+        es.forEach((e) => { if (!e.isIntersecting) return; this.io.unobserve(e.target); this.show(e.target); });
+      }, { threshold: 0.1, rootMargin: '0px 0px -6% 0px' });
+      const vh = window.innerHeight || 800;
+      document.querySelectorAll('[data-reveal]:not([data-mzs]),[data-stag-host]:not([data-mzs])').forEach((el) => {
+        el.setAttribute('data-mzs', '1');
+        const grid = el.hasAttribute('data-stag-host');
+        if (grid) { if (el.children.length === 0) { el.removeAttribute('data-mzs'); return; } el.setAttribute('data-stag', 'wait'); }
+        if (el.getBoundingClientRect().top < vh * 0.9) { this.show(el); return; }
+        this.io.observe(el);
+      });
+    } catch (e) { document.documentElement.classList.remove('mz-anim'); }
+  }
+  show(el) {
+    if (el.hasAttribute('data-stag-host')) {
+      Array.prototype.forEach.call(el.children, (c, i) => c.style.setProperty('--mzd', Math.min(i, 8) * 70 + 'ms'));
+      void el.offsetWidth; // l'état de départ est appliqué avant la transition
+      requestAnimationFrame(() => el.setAttribute('data-stag', 'go'));
+      setTimeout(() => el.setAttribute('data-stag', 'done'), 2200);
+    } else el.classList.add('mz-in');
+  }
   renderVals() {
     const M = window.MIZU;
     const fallback = this.props.maison ?? 'toto';
