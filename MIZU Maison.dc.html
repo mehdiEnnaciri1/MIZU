@@ -21,7 +21,7 @@ a:hover{color:#8C7B6B;}
 /* ANIMATIONS (mêmes durées et courbes que l'Accueil : 900/1100 ms, cubic-bezier(.2,.7,.2,1), zoom 1.04 en 1400 ms). transform et opacity uniquement.
    Rien n'est masqué tant que le script n'a pas posé la classe .mz-anim sur <html> : sans JavaScript (ou avec « moins d'animations »), tout reste visible. */
 @keyframes mzrise{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
-@keyframes mzkb{from{transform:scale(1)}to{transform:scale(1.07)}}
+@keyframes mzkb{from{transform:scale(1.05)}to{transform:scale(1.11)}}
 .mz-kb{transform-origin:50% 50%;animation:mzkb 16s cubic-bezier(.2,.7,.2,1) both;will-change:transform}
 .mz-h1,.mz-h2,.mz-h3,.mz-h4{animation:mzrise 1100ms cubic-bezier(.2,.7,.2,1) both}
 .mz-h1{animation-delay:150ms}.mz-h2{animation-delay:350ms}.mz-h3{animation-delay:550ms}.mz-h4{animation-delay:750ms}
@@ -30,13 +30,32 @@ a:hover{color:#8C7B6B;}
 .mz-anim [data-reveal]{transition:opacity 900ms ease,transform 1100ms cubic-bezier(.2,.7,.2,1)}
 .mz-anim [data-stag="wait"]>*{opacity:0;transform:translateY(24px)}
 .mz-anim [data-stag="go"]>*{opacity:1;transform:none;transition:opacity 800ms ease var(--mzd,0ms),transform 1000ms cubic-bezier(.2,.7,.2,1) var(--mzd,0ms)}
-.mz-zoom img{transition:transform 1400ms cubic-bezier(.2,.7,.2,1)}
-@media (hover:hover) and (pointer:fine) and (min-width:900px){.mz-zoom:hover img{transform:scale(1.04)}}
-@media (prefers-reduced-motion:reduce){.mz-kb,.mz-h1,.mz-h2,.mz-h3,.mz-h4{animation:none !important}.mz-anim [data-reveal],.mz-anim [data-stag]>*{opacity:1 !important;transform:none !important;transition:none !important}.mz-zoom img{transition:none}.mz-zoom:hover img{transform:none !important}}
+/* V2 : ambiances en révélation par masque (clip-path) + dézoom ; propriétés individuelles scale/translate pour ne pas entrer en conflit avec transform (Ken Burns, zoom des pièces) */
+.mz-anim [data-reveal="clip"]:not(.mz-in){opacity:1;transform:none;clip-path:inset(100% 0 0 0)}
+.mz-anim [data-reveal="clip"]{transition:clip-path 1500ms cubic-bezier(.77,0,.18,1)}
+.mz-anim [data-reveal="clip"].mz-in{clip-path:inset(0 0 0 0)}
+.mz-anim .mz-zoom img{scale:1.12;transition:scale 1700ms cubic-bezier(.2,.7,.2,1);will-change:translate}
+.mz-anim .mz-zoom:not(.mz-in) img{scale:1.32}
+@media (hover:hover) and (pointer:fine) and (min-width:900px){.mz-anim .mz-zoom.mz-in:hover img{scale:1.17;transition-duration:1400ms}.mz-zoom:hover img{scale:1.04}}
+/* titres ligne par ligne : l'original est masqué (opacity) pendant que des copies, une par ligne, montent chacune depuis un masque (calque posé hors de l'arbre de la page) */
+@keyframes mzline{from{transform:translateY(var(--mzlh,40px))}to{transform:none}}
+.mz-pre [data-lines]:not([data-mzs]){opacity:0}
+.mz-line{position:absolute;left:0;overflow:hidden;pointer-events:none}
+.mz-line>*{animation:mzline 1250ms cubic-bezier(.2,.7,.2,1) both}
+/* cartes : relief au survol (ordinateur seulement) ; `scale` est indépendant du transform déjà posé sur l'image (zoom propre à chaque pièce) */
+@media (hover:hover) and (pointer:fine) and (min-width:900px){
+  .m-cards .m-card-img{transition:background-color .3s ease,box-shadow .7s cubic-bezier(.2,.7,.2,1),transform .7s cubic-bezier(.2,.7,.2,1) !important}
+  .m-cards .m-card-img img,.m-cards .m-card-img [role="img"]{transition:scale .9s cubic-bezier(.2,.7,.2,1)}
+  .m-cards .m-card-img:hover{box-shadow:0 22px 44px -18px rgba(42,38,34,.28),0 6px 14px -8px rgba(42,38,34,.12);transform:translateY(-4px)}
+  .m-cards .m-card-img:hover img,.m-cards .m-card-img:hover [role="img"]{scale:1.05}
+}
+@media (prefers-reduced-motion:reduce){.mz-kb,.mz-h1,.mz-h2,.mz-h3,.mz-h4{animation:none !important}.mz-anim [data-reveal],.mz-anim [data-stag]>*{opacity:1 !important;transform:none !important;clip-path:none !important;transition:none !important}.mz-zoom img{transition:none !important;scale:1 !important;translate:none !important}.m-cards .m-card-img,.m-cards .m-card-img img{transition:none !important}.m-cards .m-card-img:hover{transform:none !important;box-shadow:none !important}.m-cards .m-card-img:hover img{scale:1 !important}.mz-kb{translate:none !important}}
 </style>
 <script src="mizu-data.js"></script>
 <script src="mizu-catalogue.js"></script>
 <script src="mizu-i18n.js"></script>
+<script>/* masque les titres animés dès le premier rendu (pas de flash) ; levé par le script de la page, et au plus tard après 4 s : le contenu reste visible si le script échoue */
+(function(){try{if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;if(!("IntersectionObserver" in window))return;var d=document.documentElement;d.classList.add("mz-pre");setTimeout(function(){d.classList.remove("mz-pre")},4000)}catch(e){}})();</script>
 </helmet>
 <div class="m-root" style="width:100%;min-width:1440px;background:#FFFFFF;color:#2A2622;font-family:Jost, sans-serif;-webkit-font-smoothing:antialiased;">
   <dc-import name="MIZU-Header" variant="hero" hint-size="100%,0px"></dc-import>
@@ -48,8 +67,8 @@ a:hover{color:#8C7B6B;}
       <div class="m-hero-in" style="max-width:1440px;margin:0 auto;padding:0 72px;display:flex;justify-content:space-between;align-items:flex-end;color:#FFFFFF;">
         <div style="max-width:760px;">
           <p class="mz-h1" style="margin:0 0 24px;display:flex;align-items:center;gap:20px;font-size:13px;letter-spacing:0.4em;text-transform:uppercase;font-weight:500;"><span style="width:56px;height:1px;background:#FFFFFF;"></span>{{ m.num }} · {{ m.origin }} <span style="font-family:'Noto Sans JP', sans-serif;letter-spacing:0.2em;">{{ m.jp }}</span></p>
-          <h1 class="mz-h2" style="margin:0;"><img src="{{ logoSrc }}" alt="{{ m.name }}" style="height:{{ m.logoH }};width:auto;display:block;"></h1>
-          <p class="mz-h3" style="margin:28px 0 0;max-width:480px;font-size:17px;line-height:1.9;font-weight:300;">{{ m.tagline }}</p>
+          <h1 data-lines="1" style="margin:0;"><img src="{{ logoSrc }}" alt="{{ m.name }}" style="height:{{ m.logoH }};width:auto;display:block;"></h1>
+          <p data-lines="1" style="margin:28px 0 0;max-width:480px;font-size:17px;line-height:1.9;font-weight:300;">{{ m.tagline }}</p>
         </div>
         <div class="m-mtabs mz-h4" style="display:flex;flex-direction:column;gap:14px;align-items:flex-end;">
           <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="3">
@@ -61,9 +80,9 @@ a:hover{color:#8C7B6B;}
   </section>
 
   <section class="m-intro" data-screen-label="Introduction" style="padding:144px 0 120px;">
-    <div data-reveal="1" style="max-width:880px;margin:0 auto;padding:0 72px;display:flex;flex-direction:column;align-items:center;gap:20px;text-align:center;">
+    <div data-reveal="fade" style="max-width:880px;margin:0 auto;padding:0 72px;display:flex;flex-direction:column;align-items:center;gap:20px;text-align:center;">
       <p style="margin:0;font-size:13px;letter-spacing:0.2em;text-transform:uppercase;font-weight:500;color:#8C7B6B;">La maison</p>
-      <h2 style="margin:0;font-family:Jost, sans-serif;font-weight:500;font-size:36px;line-height:1.2;letter-spacing:0.02em;text-transform:uppercase;color:#0A0A0A;">L’univers {{ m.name }}<span style="text-transform:none;">{{ suffix }}</span></h2>
+      <h2 data-lines="1" style="margin:0;font-family:Jost, sans-serif;font-weight:500;font-size:36px;line-height:1.2;letter-spacing:0.02em;text-transform:uppercase;color:#0A0A0A;">L’univers {{ m.name }}<span style="text-transform:none;">{{ suffix }}</span></h2>
       <p style="margin:8px 0 0;font-size:17px;line-height:1.9;font-weight:300;color:#5A4E42;text-wrap:pretty;">{{ m.intro }}</p>
     </div>
   </section>
@@ -98,14 +117,14 @@ a:hover{color:#8C7B6B;}
 
   <section class="m-amb" data-screen-label="Ambiances" style="display:grid;grid-template-columns:1fr 1fr;height:72vh;min-height:560px;">
     <sc-for list="{{ amb }}" as="a" hint-placeholder-count="2">
-      <div class="mz-zoom" data-reveal="fade" style="position:relative;overflow:hidden;background:#ECE7E0;"><img src="{{ a.src }}" width="1440" height="1296" alt="{{ a.alt }}" loading="lazy" decoding="async" style="width:100%;height:100%;object-fit:cover;"></div>
+      <div class="mz-zoom" data-reveal="clip" style="position:relative;overflow:hidden;background:#ECE7E0;"><img src="{{ a.src }}" width="1440" height="1296" alt="{{ a.alt }}" loading="lazy" decoding="async" style="width:100%;height:100%;object-fit:cover;"></div>
     </sc-for>
   </section>
 
   <section class="m-coll" data-screen-label="Collection" style="padding:144px 0 160px;">
     <div style="max-width:1440px;margin:0 auto;padding:0 72px;">
-      <div class="m-sechead" data-reveal="1" style="display:flex;flex-direction:column;align-items:center;gap:32px;margin-bottom:56px;">
-        <h2 style="margin:0;font-family:Jost, sans-serif;font-weight:500;font-size:36px;line-height:1.1;letter-spacing:0.02em;text-transform:uppercase;color:#0A0A0A;text-align:center;">La collection {{ m.name }}</h2>
+      <div class="m-sechead" data-reveal="fade" style="display:flex;flex-direction:column;align-items:center;gap:32px;margin-bottom:56px;">
+        <h2 data-lines="1" style="margin:0;font-family:Jost, sans-serif;font-weight:500;font-size:36px;line-height:1.1;letter-spacing:0.02em;text-transform:uppercase;color:#0A0A0A;text-align:center;">La collection {{ m.name }}</h2>
         <div class="m-chips" style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
           <sc-for list="{{ cats }}" as="c" hint-placeholder-count="4">
             <button type="button" onClick="{{ c.select }}" style="min-height:44px;padding:10px 20px;border-radius:999px;border:1.5px solid {{ c.line }};background:{{ c.bg }};color:{{ c.ink }};font-family:Jost, sans-serif;font-size:14px;font-weight:500;cursor:pointer;" style-hover="border-color:#2A2622;">{{ c.label }}</button>
@@ -149,36 +168,94 @@ class Component extends DCLogic {
     window.addEventListener('mizu-sel', this.onSel);
     if (window.MIZU) this.forceUpdate();
     this.scan();
+    this.parallaxInit();
   }
   componentDidUpdate() { this.scan(); }
-  componentWillUnmount() { window.removeEventListener('mizu-ready', this.onReady); window.removeEventListener('mizu-sel', this.onSel); if (this.io) this.io.disconnect(); clearTimeout(this.tg); }
+  componentWillUnmount() { window.removeEventListener('mizu-ready', this.onReady); window.removeEventListener('mizu-sel', this.onSel); if (this.io) this.io.disconnect(); clearTimeout(this.tg); this.parallaxStop(); this.clearLines(); }
   // Apparitions au défilement (une seule fois par élément). Sans IntersectionObserver ou avec « moins d'animations » : rien n'est masqué.
   // Grille de pièces : cartes décalées au premier affichage seulement ; ensuite la grille passe à « done » et plus aucune règle ne s'applique,
   // donc une carte ajoutée ou revenant à l'écran (filtre, défilement infini, virtualisation) n'est jamais ré-animée.
   scan() {
     try {
-      if (!('IntersectionObserver' in window) || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+      if (!('IntersectionObserver' in window) || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) { document.documentElement.classList.remove('mz-pre'); return; }
       const de = document.documentElement; de.classList.add('mz-anim');
       if (!this.io) this.io = new IntersectionObserver((es) => {
-        es.forEach((e) => { if (!e.isIntersecting) return; this.io.unobserve(e.target); this.show(e.target); });
+        es.forEach((e) => { if (!e.isIntersecting) return; this.io.unobserve(e.target); (e.target._mzc || [e.target]).forEach((x) => this.show(x)); });
       }, { threshold: 0.1, rootMargin: '0px 0px -6% 0px' });
       const vh = window.innerHeight || 800;
-      document.querySelectorAll('[data-reveal]:not([data-mzs]),[data-stag-host]:not([data-mzs])').forEach((el) => {
+      document.querySelectorAll('[data-reveal]:not([data-mzs]),[data-stag-host]:not([data-mzs]),[data-lines]:not([data-mzs])').forEach((el) => {
         el.setAttribute('data-mzs', '1');
+        if (el.hasAttribute('data-lines')) { if (!this.lines(el, true)) { el.removeAttribute('data-mzs'); return; } if (el.getBoundingClientRect().top < vh * 0.9) { this.lines(el); return; } this.io.observe(el); return; }
         const grid = el.hasAttribute('data-stag-host');
         if (grid) { if (el.children.length === 0) { el.removeAttribute('data-mzs'); return; } el.setAttribute('data-stag', 'wait'); }
         if (el.getBoundingClientRect().top < vh * 0.9) { this.show(el); return; }
+        if (el.getAttribute('data-reveal') === 'clip' && el.parentElement) { const t = el.parentElement; t._mzc = (t._mzc || []).concat(el); this.io.observe(t); return; } // un élément rogné par clip-path n'est pas « visible » pour l'observateur : on observe son parent
         this.io.observe(el);
       });
-    } catch (e) { document.documentElement.classList.remove('mz-anim'); }
+      if (!document.querySelector('[data-lines]:not([data-mzs])')) document.documentElement.classList.remove('mz-pre');
+    } catch (e) { document.documentElement.classList.remove('mz-anim'); document.documentElement.classList.remove('mz-pre'); }
   }
   show(el) {
+    if (el.hasAttribute('data-lines')) { this.lines(el); return; }
     if (el.hasAttribute('data-stag-host')) {
       Array.prototype.forEach.call(el.children, (c, i) => c.style.setProperty('--mzd', Math.min(i, 8) * 70 + 'ms'));
       void el.offsetWidth; // l'état de départ est appliqué avant la transition
       requestAnimationFrame(() => el.setAttribute('data-stag', 'go'));
       setTimeout(() => el.setAttribute('data-stag', 'done'), 2200);
     } else el.classList.add('mz-in');
+  }
+  // Titre ligne par ligne. check=true : vérifie seulement que les lignes sont mesurables, puis masque l'original.
+  lines(el, check) {
+    try {
+      const rect = el.getBoundingClientRect();
+      const r = document.createRange(); r.selectNodeContents(el);
+      const rs = Array.prototype.filter.call(r.getClientRects(), (x) => x.width > 1 && x.height > 1).sort((a, b) => a.top - b.top);
+      const L = [];
+      rs.forEach((x) => { const m = (x.top + x.bottom) / 2; const f = L.find((l) => Math.abs((l.top + l.bottom) / 2 - m) < x.height * 0.4); if (f) { f.top = Math.min(f.top, x.top); f.bottom = Math.max(f.bottom, x.bottom); } else L.push({ top: x.top, bottom: x.bottom }); });
+      if (!rect.width || !rect.height || !L.length) return false;
+      if (check) { el.style.opacity = '0'; this.tl = this.tl || []; this.tl.push(setTimeout(() => { el.style.opacity = ''; }, 6000)); return true; } // filet : jamais masqué plus de 6 s
+      const sx = window.scrollX, sy = window.scrollY, cs = getComputedStyle(el);
+      const box = document.createElement('div'); box.setAttribute('aria-hidden', 'true');
+      box.style.cssText = 'position:absolute;pointer-events:none;z-index:4;left:' + (rect.left + sx) + 'px;top:' + (rect.top + sy) + 'px;width:' + rect.width + 'px;height:' + rect.height + 'px;';
+      const b = [rect.top]; for (let i = 1; i < L.length; i++) b.push((L[i - 1].bottom + L[i].top) / 2); b.push(rect.bottom);
+      L.forEach((l, i) => {
+        const pad = 6, T = b[i] - rect.top - (i === 0 ? pad : 0), H = b[i + 1] - b[i] + (i === 0 ? pad : 0) + (i === L.length - 1 ? pad : 0);
+        const mask = document.createElement('div'); mask.className = 'mz-line'; mask.style.cssText = 'top:' + T + 'px;width:100%;height:' + H + 'px;';
+        const c = el.cloneNode(true); ['data-lines', 'data-mzs', 'class', 'id'].forEach((a) => c.removeAttribute(a));
+        ['fontFamily', 'fontSize', 'fontWeight', 'fontStyle', 'lineHeight', 'letterSpacing', 'textTransform', 'textAlign', 'color', 'textWrap', 'whiteSpace', 'wordSpacing'].forEach((k) => { c.style[k] = cs[k]; });
+        c.style.margin = '0'; c.style.position = 'absolute'; c.style.left = '0'; c.style.top = (-T) + 'px'; c.style.width = rect.width + 'px'; c.style.opacity = '1'; c.style.boxSizing = 'border-box'; c.style.webkitFontSmoothing = 'antialiased'; c.style.MozOsxFontSmoothing = 'grayscale';
+        c.style.setProperty('--mzlh', Math.round(H * 1.1) + 'px'); c.style.animationDelay = (i * 140) + 'ms';
+        mask.appendChild(c); box.appendChild(mask);
+      });
+      document.body.appendChild(box); this.boxes = this.boxes || []; this.boxes.push(box);
+      const end = 1250 + (L.length - 1) * 140 + 120;
+      this.tl = this.tl || [];
+      this.tl.push(setTimeout(() => { el.style.opacity = ''; if (box.parentNode) box.parentNode.removeChild(box); }, end));
+      return true;
+    } catch (e) { el.style.opacity = ''; return false; }
+  }
+  clearLines() { (this.tl || []).forEach(clearTimeout); (this.boxes || []).forEach((x) => x.parentNode && x.parentNode.removeChild(x)); }
+  // Parallaxe douce : propriété `translate` (indépendante du transform du Ken Burns), écrite en requestAnimationFrame, limitée à quelques pixels.
+  parallaxInit() {
+    try {
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      this.pr = 0;
+      this.onPar = () => { if (this.pr) return; this.pr = requestAnimationFrame(() => { this.pr = 0; this.parallax(); }); };
+      window.addEventListener('scroll', this.onPar, { passive: true }); window.addEventListener('resize', this.onPar);
+      this.onPar();
+    } catch (e) {}
+  }
+  parallaxStop() { window.removeEventListener('scroll', this.onPar); window.removeEventListener('resize', this.onPar); cancelAnimationFrame(this.pr); }
+  parallax() {
+    const vh = window.innerHeight || 800, sy = window.scrollY;
+    const hero = document.querySelector('.m-mhero');
+    if (sy < vh * 1.2 && hero) { const img = hero.querySelector('.mz-kb'); if (img) { const h = hero.offsetHeight; img.style.translate = '0 ' + Math.min(sy * 0.12, h * 0.022).toFixed(1) + 'px'; } }
+    document.querySelectorAll('.mz-zoom').forEach((box) => {
+      const r = box.getBoundingClientRect(); if (r.bottom < -50 || r.top > vh + 50) return;
+      const img = box.firstElementChild; if (!img) return;
+      const p = ((r.top + r.height / 2) - vh / 2) / (vh / 2 + r.height / 2); // -1 (haut) … 1 (bas)
+      img.style.translate = '0 ' + (-Math.max(-1, Math.min(1, p)) * r.height * 0.05).toFixed(1) + 'px';
+    });
   }
   renderVals() {
     const M = window.MIZU;
