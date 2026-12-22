@@ -410,3 +410,16 @@
   .m-toolbar{flex-wrap:wrap;row-gap:16px}
   .m-search{width:200px !important}
 }
+
+/* ANIMATIONS D'APPARITION — pages hors Accueil/Maison (mizu-anim.js). transform et opacity uniquement ; rien n'est masqué sans la classe .mza (posée par le script). */
+@keyframes mzarise{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+@keyframes mzafade{from{opacity:0}to{opacity:1}}
+@keyframes mzakb{from{transform:scale(1.04)}to{transform:scale(1.1)}}
+.mza .mza-kb{transform-origin:50% 50%;animation:mzakb 16s cubic-bezier(.2,.7,.2,1) both}
+.mza .mza-h{animation:mzarise 1100ms cubic-bezier(.2,.7,.2,1) var(--mzad,0ms) both}
+.mza .mza-f{animation:mzafade 800ms ease both}
+.mza [data-mza]:not(.mza-in){opacity:0;transform:translateY(28px);transition:none}
+.mza [data-mza].mza-in{transition:opacity 900ms ease,transform 1100ms cubic-bezier(.2,.7,.2,1)} /* masquage instantané, transition seulement à l'apparition */
+.mza [data-mza-stag="wait"]>*{opacity:0;transform:translateY(24px)}
+.mza [data-mza-stag="go"]>*{opacity:1;transform:none;transition:opacity 800ms ease var(--mzad,0ms),transform 1000ms cubic-bezier(.2,.7,.2,1) var(--mzad,0ms)}
+@media (prefers-reduced-motion:reduce){.mza .mza-kb,.mza .mza-h,.mza .mza-f{animation:none !important}.mza [data-mza],.mza [data-mza-stag]>*{opacity:1 !important;transform:none !important;transition:none !important}}
